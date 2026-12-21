@@ -1,0 +1,8680 @@
+{
+ "akagari": {
+  "class": "Akagari",
+  "methods": {
+   "index": {
+    "name": "index",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/index",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "isuku": {
+    "name": "isuku",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/isuku",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyibwe": {
+    "name": "ibyibwe",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/ibyibwe",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abaturage": {
+    "name": "abaturage",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/abaturage",
+      "var": "$result"
+     }
+    ],
+    "posts": []
+   },
+   "abagize_komite": {
+    "name": "abagize_komite",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/abagize_komite",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abashyitsi": {
+    "name": "abashyitsi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/abashyitsi",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "citizen": {
+    "name": "citizen",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/citizen",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umuganda": {
+    "name": "umuganda",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/umuganda",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": [
+     "submitt",
+     "umu"
+    ]
+   },
+   "umutekano": {
+    "name": "umutekano",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/umutekano",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "invoice": {
+    "name": "invoice",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/invoice",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ayaleta": {
+    "name": "ayaleta",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/ayaleta",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "soma": {
+    "name": "soma",
+    "params": [
+     {
+      "name": "id",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/somamatangazo",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amafoto": {
+    "name": "amafoto",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/amafoto",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amatangazo": {
+    "name": "amatangazo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/amatangazo",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyaranzwe": {
+    "name": "ibyaranzwe",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/ibyaranzwe",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "igikorwa": {
+    "name": "igikorwa",
+    "params": [
+     {
+      "name": "name",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/amashuri",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuryango": {
+    "name": "ongeramo_umuryango",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/ongeramo_umuryango",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imiryango": {
+    "name": "imiryango",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/imiryango",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagabo": {
+    "name": "abagabo",
+    "params": [
+     {
+      "name": "a",
+      "default": "male",
+      "hasDefault": true
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/abagabo",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibicanwa": {
+    "name": "ibicanwa",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/ibicanwa",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abanyeshuri": {
+    "name": "abanyeshuri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/abanyeshuri",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abakozi": {
+    "name": "abakozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/abakozi",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kwandika_umuyobozi": {
+    "name": "kwandika_umuyobozi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/kwandika_umuyobozi",
+      "var": "$result"
+     }
+    ],
+    "posts": [
+     "id"
+    ]
+   },
+   "emeza_umuyobozi": {
+    "name": "emeza_umuyobozi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/emeza_umuyobozi",
+      "var": "$result"
+     }
+    ],
+    "posts": [
+     "id",
+     "village"
+    ]
+   },
+   "emeza_umuyobozi_data": {
+    "name": "emeza_umuyobozi_data",
+    "params": [],
+    "guarded": true,
+    "views": [],
+    "posts": [
+     "fname",
+     "isibo",
+     "lname",
+     "nid",
+     "tel",
+     "uname",
+     "vill"
+    ]
+   },
+   "kongeramo_isibo": {
+    "name": "kongeramo_isibo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/kongeramo_isibo",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "agatanda": {
+    "name": "agatanda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/agatanda",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akarima": {
+    "name": "akarima",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/akarima",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "girinka": {
+    "name": "girinka",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/girinka",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagore": {
+    "name": "abagore",
+    "params": [
+     {
+      "name": "a",
+      "default": "female",
+      "hasDefault": true
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/abagore",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abana": {
+    "name": "abana",
+    "params": [
+     {
+      "name": "a",
+      "default": "abana",
+      "hasDefault": true
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/abana",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "urubyiruko": {
+    "name": "urubyiruko",
+    "params": [
+     {
+      "name": "a",
+      "default": "urubyiruko",
+      "hasDefault": true
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/urubyiruko",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akagoroba": {
+    "name": "akagoroba",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/akagoroba",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "chat": {
+    "name": "chat",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/chat",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "igiceri": {
+    "name": "igiceri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/igiceri",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imihigo": {
+    "name": "imihigo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/imihigo",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kureba_umuryango": {
+    "name": "kureba_umuryango",
+    "params": [
+     {
+      "name": "userId",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/kureba_umuryango",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kuzuza_umuganda": {
+    "name": "kuzuza_umuganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/kuzuza_umuganda",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amaduka": {
+    "name": "amaduka",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/amaduka",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibikorwaremezo": {
+    "name": "ibikorwaremezo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/ibikorwaremezo",
+      "var": "$result"
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "guhindura_umwirondoro": {
+    "name": "guhindura_umwirondoro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/guhindura_umwirondoro",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umwirondoro": {
+    "name": "umwirondoro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/umwirondoro",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amashuri": {
+    "name": "amashuri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/amashuri",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amavuriro": {
+    "name": "amavuriro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/amavuriro",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "pharmacy": {
+    "name": "pharmacy",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/pharmacy",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "restaurent": {
+    "name": "restaurent",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/restaurent",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "utubari": {
+    "name": "utubari",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/utubari",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "inganda": {
+    "name": "inganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/inganda",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amasoko": {
+    "name": "amasoko",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/amasoko",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "cooperative": {
+    "name": "cooperative",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/cooperative",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "salon_de_coiffure": {
+    "name": "salon_de_coiffure",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/salon_de_coiffure",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amabanki": {
+    "name": "amabanki",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/amabanki",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "insengero": {
+    "name": "insengero",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/insengero",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "hoteli": {
+    "name": "hoteli",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/hoteli",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuyobozi": {
+    "name": "ongeramo_umuyobozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/ongeramo_umuyobozi",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_isibo": {
+    "name": "ongeramo_isibo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "akagari/header",
+      "var": null
+     },
+     {
+      "view": "akagari/sidebar",
+      "var": null
+     },
+     {
+      "view": "akagari/ongeramo_isibo",
+      "var": null
+     },
+     {
+      "view": "akagari/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "do_upload_ikira": {
+    "name": "do_upload_ikira",
+    "params": [],
+    "guarded": false,
+    "views": [],
+    "posts": [
+     "myTextarea",
+     "title"
+    ]
+   }
+  }
+ },
+ "family": {
+  "class": "Family",
+  "methods": {
+   "akagoroba": {
+    "name": "akagoroba",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "akagoroba",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amaduka": {
+    "name": "amaduka",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "amaduka",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abashyitsi": {
+    "name": "abashyitsi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "abashyitsi",
+      "var": "$data"
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "dismiss": {
+    "name": "dismiss",
+    "params": [
+     {
+      "name": "gid",
+      "default": null,
+      "hasDefault": true
+     }
+    ],
+    "guarded": true,
+    "views": [],
+    "posts": []
+   },
+   "amabanki": {
+    "name": "amabanki",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "amabanki",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amashuri": {
+    "name": "amashuri",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "amashuri",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amasoko": {
+    "name": "amasoko",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "amasoko",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amatangazo": {
+    "name": "amatangazo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "amatangazo",
+      "var": "$data"
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amavuriro": {
+    "name": "amavuriro",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "amavuriro",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "guhiga": {
+    "name": "guhiga",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "guhiga",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "guhindura_umwirondoro": {
+    "name": "guhindura_umwirondoro",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "guhindura_umwirondoro",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "hoteli": {
+    "name": "hoteli",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "hoteli",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibarura": {
+    "name": "ibarura",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "ibarura",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyaranzwe": {
+    "name": "ibyaranzwe",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "ibyaranzwe",
+      "var": "$data"
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyibwe": {
+    "name": "ibyibwe",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "ibyibwe",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "igiceri": {
+    "name": "igiceri",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "igiceri",
+      "var": "$data"
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ejoheza": {
+    "name": "ejoheza",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "ejoheza",
+      "var": "$data"
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imihigo": {
+    "name": "imihigo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "imihigo",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "inganda": {
+    "name": "inganda",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "inganda",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "insengero": {
+    "name": "insengero",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "insengero",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "isuku": {
+    "name": "isuku",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "isuku",
+      "var": "$data"
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kuranga": {
+    "name": "kuranga",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "kuranga",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": [
+     "body",
+     "savefile",
+     "title"
+    ]
+   },
+   "kwandika_umushyitsi": {
+    "name": "kwandika_umushyitsi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "kwandika_umushyitsi",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": [
+     "address",
+     "firstname",
+     "lastname",
+     "nid",
+     "phone",
+     "register"
+    ]
+   },
+   "my_issues": {
+    "name": "my_issues",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "my_issues",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "pharmacy": {
+    "name": "pharmacy",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "pharmacy",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "restaurant": {
+    "name": "restaurant",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "restaurant",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "salon_de_coiffure": {
+    "name": "salon_de_coiffure",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "salon_de_coiffure",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umuganda": {
+    "name": "umuganda",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "umuganda",
+      "var": "$data"
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umuryango": {
+    "name": "umuryango",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "umuryango",
+      "var": "$data"
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umutekano": {
+    "name": "umutekano",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano",
+      "var": "$data"
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umwirondoro": {
+    "name": "umwirondoro",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "umwirondoro",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "utubari": {
+    "name": "utubari",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "utubari",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "chat": {
+    "name": "chat",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "chat",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amafoto": {
+    "name": "amafoto",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "amafoto",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "invoice": {
+    "name": "invoice",
+    "params": [
+     {
+      "name": "table",
+      "default": "",
+      "hasDefault": true
+     },
+     {
+      "name": "transaction",
+      "default": "",
+      "hasDefault": true
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "invoice",
+      "var": "$data"
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kwandika_ibyibwe": {
+    "name": "kwandika_ibyibwe",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "kwandika_ibyibwe",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umuhigo": {
+    "name": "umuhigo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "umuhigo",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibikorwaremezo": {
+    "name": "ibikorwaremezo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "ibikorwaremezo",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kwishyura": {
+    "name": "kwishyura",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "kwishyura",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "pay": {
+    "name": "pay",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "pay",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "makepayment": {
+    "name": "makePayment",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "pay/comfirmPay",
+      "var": "$result"
+     }
+    ],
+    "posts": [
+     "amezi",
+     "amount",
+     "pay",
+     "table",
+     "title"
+    ]
+   },
+   "confirmpay": {
+    "name": "confirmPay",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "pay/cashin",
+      "var": "$results"
+     }
+    ],
+    "posts": [
+     "amezi",
+     "amt",
+     "table",
+     "tel"
+    ]
+   },
+   "loadpayment": {
+    "name": "loadPayment",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "pay/one1",
+      "var": null
+     }
+    ],
+    "posts": []
+   }
+  }
+ },
+ "home": {
+  "class": "Home",
+  "methods": {
+   "index": {
+    "name": "index",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "header",
+      "var": null
+     },
+     {
+      "view": "sidebar",
+      "var": null
+     },
+     {
+      "view": "index",
+      "var": null
+     },
+     {
+      "view": "footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   }
+  }
+ },
+ "imibereho": {
+  "class": "Imibereho",
+  "methods": {
+   "index": {
+    "name": "index",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/index",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abashyitsi": {
+    "name": "abashyitsi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/abashyitsi",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "add_abagorebatwite": {
+    "name": "add_abagorebatwite",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/add_abagorebatwite",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "isuku": {
+    "name": "isuku",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/isuku",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyibwe": {
+    "name": "ibyibwe",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/ibyibwe",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abaturage": {
+    "name": "abaturage",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/abaturage",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "citizen": {
+    "name": "citizen",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/citizen",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umuganda": {
+    "name": "umuganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/umuganda",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imibereho": {
+    "name": "imibereho",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/imibereho",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "invoice": {
+    "name": "invoice",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/invoice",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ayaleta": {
+    "name": "ayaleta",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/ayaleta",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amafoto": {
+    "name": "amafoto",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/amafoto",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amatangazo": {
+    "name": "amatangazo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/amatangazo",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyaranzwe": {
+    "name": "ibyaranzwe",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/ibyaranzwe",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuryango": {
+    "name": "ongeramo_umuryango",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/ongeramo_umuryango",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imiryango": {
+    "name": "imiryango",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/imiryango",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagabo": {
+    "name": "abagabo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/abagabo",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "urubyiruko": {
+    "name": "urubyiruko",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/urubyiruko",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibicanwa": {
+    "name": "ibicanwa",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/ibicanwa",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abanyeshuri": {
+    "name": "abanyeshuri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/abanyeshuri",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abakozi": {
+    "name": "abakozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/abakozi",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kwandika_umuyobozi": {
+    "name": "kwandika_umuyobozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/kwandika_umuyobozi",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kongeramo_isibo": {
+    "name": "kongeramo_isibo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/kongeramo_isibo",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "agatanda": {
+    "name": "agatanda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/agatanda",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akarima": {
+    "name": "akarima",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/akarima",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abana": {
+    "name": "abana",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/abana",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "girinka": {
+    "name": "girinka",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/girinka",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagore": {
+    "name": "abagore",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/abagore",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagore_batwite": {
+    "name": "abagore_batwite",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/abagore_batwite",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akagoroba": {
+    "name": "akagoroba",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/akagoroba",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "chat": {
+    "name": "chat",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/chat",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "igiceri": {
+    "name": "igiceri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/igiceri",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imihigo": {
+    "name": "imihigo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/imihigo",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kureba_umuryango": {
+    "name": "kureba_umuryango",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/kureba_umuryango",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kuzuza_umuganda": {
+    "name": "kuzuza_umuganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/kuzuza_umuganda",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amaduka": {
+    "name": "amaduka",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/amaduka",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibikorwaremezo": {
+    "name": "ibikorwaremezo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/ibikorwaremezo",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "guhindura_umwirondoro": {
+    "name": "guhindura_umwirondoro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/guhindura_umwirondoro",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umwirondoro": {
+    "name": "umwirondoro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/umwirondoro",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amashuri": {
+    "name": "amashuri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/amashuri",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amavuriro": {
+    "name": "amavuriro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/amavuriro",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "pharmacy": {
+    "name": "pharmacy",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/pharmacy",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "restaurent": {
+    "name": "restaurent",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/restaurent",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "utubari": {
+    "name": "utubari",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/utubari",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "inganda": {
+    "name": "inganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/inganda",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amasoko": {
+    "name": "amasoko",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/amasoko",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "cooperative": {
+    "name": "cooperative",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/cooperative",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "salon_de_coiffure": {
+    "name": "salon_de_coiffure",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/salon_de_coiffure",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amabanki": {
+    "name": "amabanki",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/amabanki",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "insengero": {
+    "name": "insengero",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/insengero",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "hoteli": {
+    "name": "hoteli",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/hoteli",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagize_komite": {
+    "name": "abagize_komite",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/abagize_komite",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuyobozi": {
+    "name": "ongeramo_umuyobozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/ongeramo_umuyobozi",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_isibo": {
+    "name": "ongeramo_isibo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "imibereho/header",
+      "var": null
+     },
+     {
+      "view": "imibereho/sidebar",
+      "var": null
+     },
+     {
+      "view": "imibereho/ongeramo_isibo",
+      "var": null
+     },
+     {
+      "view": "imibereho/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   }
+  }
+ },
+ "isibo": {
+  "class": "Isibo",
+  "methods": {
+   "index": {
+    "name": "index",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/index",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abashyitsi": {
+    "name": "abashyitsi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/abashyitsi",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyibwe": {
+    "name": "ibyibwe",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/ibyibwe",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umuganda": {
+    "name": "umuganda",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/umuganda",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umutekano": {
+    "name": "umutekano",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/umutekano",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibikorwa": {
+    "name": "ibikorwa",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/ibikorwaBishya",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "invoice": {
+    "name": "invoice",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/invoice",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ayaleta": {
+    "name": "ayaleta",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/ayaleta",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "soma": {
+    "name": "soma",
+    "params": [
+     {
+      "name": "id",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/somamatangazo",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "do_upload_ikira": {
+    "name": "do_upload_ikira",
+    "params": [],
+    "guarded": false,
+    "views": [],
+    "posts": [
+     "myTextarea",
+     "title"
+    ]
+   },
+   "do_upload_ibi": {
+    "name": "do_upload_ibi",
+    "params": [],
+    "guarded": false,
+    "views": [],
+    "posts": [
+     "category",
+     "contact",
+     "myTextarea",
+     "name",
+     "owner",
+     "title"
+    ]
+   },
+   "amafoto": {
+    "name": "amafoto",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/amafoto",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amatangazo": {
+    "name": "amatangazo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/amatangazo",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyaranzwe": {
+    "name": "ibyaranzwe",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/ibyaranzwe",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuryango": {
+    "name": "ongeramo_umuryango",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/ongeramo_umuryango",
+      "var": "$result"
+     }
+    ],
+    "posts": [
+     "birthday",
+     "email",
+     "fname",
+     "houseNumber",
+     "id",
+     "insurance",
+     "isano",
+     "lname",
+     "password",
+     "save",
+     "sex",
+     "tel",
+     "ubudehe",
+     "uname"
+    ]
+   },
+   "imiryango": {
+    "name": "imiryango",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/imiryango",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagabo": {
+    "name": "abagabo",
+    "params": [
+     {
+      "name": "a",
+      "default": "male",
+      "hasDefault": true
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/abagabo",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "urubyiruko": {
+    "name": "urubyiruko",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/urubyiruko",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abana": {
+    "name": "abana",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/abana",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagore": {
+    "name": "abagore",
+    "params": [
+     {
+      "name": "a",
+      "default": "female",
+      "hasDefault": true
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/abagore",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akagoroba": {
+    "name": "akagoroba",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/akagoroba",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "chat": {
+    "name": "chat",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/chat",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "igiceri": {
+    "name": "igiceri",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/igiceri",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imihigo": {
+    "name": "imihigo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/imihigo",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abaturage": {
+    "name": "abaturage",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/abaturage",
+      "var": "$result"
+     }
+    ],
+    "posts": []
+   },
+   "ubudehe": {
+    "name": "ubudehe",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/ubudehe",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ubwishingizi": {
+    "name": "ubwishingizi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/ubwishingizi",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kureba_umuryango": {
+    "name": "kureba_umuryango",
+    "params": [
+     {
+      "name": "userId",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/kureba_umuryango",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": [
+     "dob",
+     "email",
+     "fname",
+     "id",
+     "ins",
+     "isano",
+     "lname",
+     "nid",
+     "save",
+     "sex",
+     "tel"
+    ]
+   },
+   "kuzuza_umuganda": {
+    "name": "kuzuza_umuganda",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/kuzuza_umuganda",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amaduka": {
+    "name": "amaduka",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/amaduka",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibikorwaremezo": {
+    "name": "ibikorwaremezo",
+    "params": [
+     {
+      "name": "id",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/ibikorwaremezo",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "guhindura_umwirondoro": {
+    "name": "guhindura_umwirondoro",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/guhindura_umwirondoro",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umwirondoro": {
+    "name": "umwirondoro",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/umwirondoro",
+      "var": null
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amashuri": {
+    "name": "amashuri",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/amashuri",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amavuriro": {
+    "name": "amavuriro",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/amavuriro",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "pharmacy": {
+    "name": "pharmacy",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/pharmacy",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "restaurent": {
+    "name": "restaurent",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/restaurent",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "utubari": {
+    "name": "utubari",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/utubari",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "inganda": {
+    "name": "inganda",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/inganda",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amasoko": {
+    "name": "amasoko",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/amasoko",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "cooperative": {
+    "name": "cooperative",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/cooperative",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "salon_de_coiffure": {
+    "name": "salon_de_coiffure",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/salon_de_coiffure",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amabanki": {
+    "name": "amabanki",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/amabanki",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "insengero": {
+    "name": "insengero",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/insengero",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "hoteli": {
+    "name": "hoteli",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/header",
+      "var": null
+     },
+     {
+      "view": "isibo/sidebar",
+      "var": null
+     },
+     {
+      "view": "isibo/hoteli",
+      "var": "$result"
+     },
+     {
+      "view": "isibo/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "read": {
+    "name": "read",
+    "params": [
+     {
+      "name": "a",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "isibo/soma",
+      "var": "$results"
+     }
+    ],
+    "posts": []
+   }
+  }
+ },
+ "iterambere": {
+  "class": "Iterambere",
+  "methods": {
+   "index": {
+    "name": "index",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/index",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abashyitsi": {
+    "name": "abashyitsi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/abashyitsi",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "add_abagorebatwite": {
+    "name": "add_abagorebatwite",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/add_abagorebatwite",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "isuku": {
+    "name": "isuku",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/isuku",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyibwe": {
+    "name": "ibyibwe",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/ibyibwe",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abaturage": {
+    "name": "abaturage",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/abaturage",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "citizen": {
+    "name": "citizen",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/citizen",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umuganda": {
+    "name": "umuganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/umuganda",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "iterambere": {
+    "name": "iterambere",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/iterambere",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "invoice": {
+    "name": "invoice",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/invoice",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ayaleta": {
+    "name": "ayaleta",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/ayaleta",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amafoto": {
+    "name": "amafoto",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/amafoto",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amatangazo": {
+    "name": "amatangazo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/amatangazo",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyaranzwe": {
+    "name": "ibyaranzwe",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/ibyaranzwe",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuryango": {
+    "name": "ongeramo_umuryango",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/ongeramo_umuryango",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imiryango": {
+    "name": "imiryango",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/imiryango",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagabo": {
+    "name": "abagabo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/abagabo",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "urubyiruko": {
+    "name": "urubyiruko",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/urubyiruko",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibicanwa": {
+    "name": "ibicanwa",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/ibicanwa",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abanyeshuri": {
+    "name": "abanyeshuri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/abanyeshuri",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abakozi": {
+    "name": "abakozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/abakozi",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kwandika_umuyobozi": {
+    "name": "kwandika_umuyobozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/kwandika_umuyobozi",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kongeramo_isibo": {
+    "name": "kongeramo_isibo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/kongeramo_isibo",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "agatanda": {
+    "name": "agatanda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/agatanda",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akarima": {
+    "name": "akarima",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/akarima",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abana": {
+    "name": "abana",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/abana",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "girinka": {
+    "name": "girinka",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/girinka",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagore": {
+    "name": "abagore",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/abagore",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagore_batwite": {
+    "name": "abagore_batwite",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/abagore_batwite",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akagoroba": {
+    "name": "akagoroba",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/akagoroba",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "chat": {
+    "name": "chat",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/chat",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "igiceri": {
+    "name": "igiceri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/igiceri",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imihigo": {
+    "name": "imihigo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/imihigo",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kureba_umuryango": {
+    "name": "kureba_umuryango",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/kureba_umuryango",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kuzuza_umuganda": {
+    "name": "kuzuza_umuganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/kuzuza_umuganda",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amaduka": {
+    "name": "amaduka",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/amaduka",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibikorwaremezo": {
+    "name": "ibikorwaremezo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/ibikorwaremezo",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "guhindura_umwirondoro": {
+    "name": "guhindura_umwirondoro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/guhindura_umwirondoro",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umwirondoro": {
+    "name": "umwirondoro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/umwirondoro",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amashuri": {
+    "name": "amashuri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/amashuri",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amavuriro": {
+    "name": "amavuriro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/amavuriro",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "pharmacy": {
+    "name": "pharmacy",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/pharmacy",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "restaurent": {
+    "name": "restaurent",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/restaurent",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "utubari": {
+    "name": "utubari",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/utubari",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "inganda": {
+    "name": "inganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/inganda",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amasoko": {
+    "name": "amasoko",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/amasoko",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "cooperative": {
+    "name": "cooperative",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/cooperative",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "salon_de_coiffure": {
+    "name": "salon_de_coiffure",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/salon_de_coiffure",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amabanki": {
+    "name": "amabanki",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/amabanki",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "insengero": {
+    "name": "insengero",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/insengero",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "hoteli": {
+    "name": "hoteli",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/hoteli",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagize_komite": {
+    "name": "abagize_komite",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/abagize_komite",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuyobozi": {
+    "name": "ongeramo_umuyobozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/ongeramo_umuyobozi",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_isibo": {
+    "name": "ongeramo_isibo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "iterambere/header",
+      "var": null
+     },
+     {
+      "view": "iterambere/sidebar",
+      "var": null
+     },
+     {
+      "view": "iterambere/ongeramo_isibo",
+      "var": null
+     },
+     {
+      "view": "iterambere/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   }
+  }
+ },
+ "login": {
+  "class": "Login",
+  "methods": {
+   "index": {
+    "name": "index",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "login",
+      "var": null
+     }
+    ],
+    "posts": [
+     "password",
+     "username"
+    ]
+   },
+   "redirect": {
+    "name": "redirect",
+    "params": [],
+    "guarded": false,
+    "views": [],
+    "posts": []
+   }
+  }
+ },
+ "logout": {
+  "class": "Logout",
+  "methods": {
+   "index": {
+    "name": "index",
+    "params": [],
+    "guarded": false,
+    "views": [],
+    "posts": []
+   }
+  }
+ },
+ "umudugudu": {
+  "class": "Umudugudu",
+  "methods": {
+   "index": {
+    "name": "index",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/index",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abashyitsi": {
+    "name": "abashyitsi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/abashyitsi",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyibwe": {
+    "name": "ibyibwe",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/ibyibwe",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abaturage": {
+    "name": "abaturage",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/abaturage",
+      "var": "$result"
+     }
+    ],
+    "posts": []
+   },
+   "citizen": {
+    "name": "citizen",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/citizen",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umuganda": {
+    "name": "umuganda",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/umuganda",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umutekano": {
+    "name": "umutekano",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/isuku",
+      "var": "$data"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": [
+     "find",
+     "month",
+     "year"
+    ]
+   },
+   "invoice": {
+    "name": "invoice",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/invoice",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ayaleta": {
+    "name": "ayaleta",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/ayaleta",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amafoto": {
+    "name": "amafoto",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/amafoto",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amatangazo": {
+    "name": "amatangazo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/amatangazo",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyaranzwe": {
+    "name": "ibyaranzwe",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/ibyaranzwe",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuryango": {
+    "name": "ongeramo_umuryango",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/ongeramo_umuryango",
+      "var": "$result"
+     }
+    ],
+    "posts": [
+     "birthday",
+     "email",
+     "fname",
+     "houseNumber",
+     "id",
+     "insurance",
+     "isano",
+     "lname",
+     "password",
+     "save",
+     "sex",
+     "tel",
+     "ubudehe",
+     "uname"
+    ]
+   },
+   "imiryango": {
+    "name": "imiryango",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/imiryango",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagabo": {
+    "name": "abagabo",
+    "params": [
+     {
+      "name": "a",
+      "default": "male",
+      "hasDefault": true
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/abagabo",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "urubyiruko": {
+    "name": "urubyiruko",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/urubyiruko",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibicanwa": {
+    "name": "ibicanwa",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/ibicanwa",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abanyeshuri": {
+    "name": "abanyeshuri",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/abanyeshuri",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abakozi": {
+    "name": "abakozi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/abakozi",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kwandika_umuyobozi": {
+    "name": "kwandika_umuyobozi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/kwandika_umuyobozi",
+      "var": "$data"
+     }
+    ],
+    "posts": [
+     "firstname",
+     "isibo",
+     "lastname",
+     "nid",
+     "phone",
+     "send"
+    ]
+   },
+   "add_akagoroba": {
+    "name": "add_akagoroba",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/add_akagoroba",
+      "var": "$data"
+     }
+    ],
+    "posts": [
+     "desc",
+     "participant",
+     "send",
+     "title"
+    ]
+   },
+   "do_upload_ikira": {
+    "name": "do_upload_ikira",
+    "params": [],
+    "guarded": false,
+    "views": [],
+    "posts": [
+     "myTextarea",
+     "title"
+    ]
+   },
+   "edit_umuyobozi": {
+    "name": "edit_umuyobozi",
+    "params": [
+     {
+      "name": "id",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/edit_umuyobozi",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": [
+     "firstname",
+     "isibo",
+     "lastname",
+     "nid",
+     "phone",
+     "update",
+     "user_id"
+    ]
+   },
+   "guhindura_umwirondoro": {
+    "name": "guhindura_umwirondoro",
+    "params": [
+     {
+      "name": "id",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/guhindura_umwirondoro",
+      "var": null
+     }
+    ],
+    "posts": [
+     "password",
+     "send"
+    ]
+   },
+   "kongeramo_isibo": {
+    "name": "kongeramo_isibo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/kongeramo_isibo",
+      "var": null
+     }
+    ],
+    "posts": [
+     "isibo_code",
+     "isibo_name",
+     "send"
+    ]
+   },
+   "kuzuza_umuganda": {
+    "name": "kuzuza_umuganda",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/kuzuza_umuganda",
+      "var": "$result"
+     }
+    ],
+    "posts": [
+     "abagabo",
+     "abagore",
+     "abitabiriye",
+     "agaciro",
+     "description",
+     "itariki",
+     "send",
+     "title",
+     "urubyiruko"
+    ]
+   },
+   "agatanda": {
+    "name": "agatanda",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/agatanda",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akarima": {
+    "name": "akarima",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/akarima",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abana": {
+    "name": "abana",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/abana",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "girinka": {
+    "name": "girinka",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/girinka",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagore": {
+    "name": "abagore",
+    "params": [
+     {
+      "name": "a",
+      "default": "female",
+      "hasDefault": true
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/abagore",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akagoroba": {
+    "name": "akagoroba",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/akagoroba",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "chat": {
+    "name": "chat",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/chat",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "igiceri": {
+    "name": "igiceri",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/igiceri",
+      "var": "$data"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": [
+     "find",
+     "month",
+     "year"
+    ]
+   },
+   "isuku": {
+    "name": "isuku",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/isuku",
+      "var": "$data"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": [
+     "find",
+     "month",
+     "year"
+    ]
+   },
+   "imihigo": {
+    "name": "imihigo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/imihigo",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kureba_umuryango": {
+    "name": "kureba_umuryango",
+    "params": [
+     {
+      "name": "userId",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/kureba_umuryango",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amaduka": {
+    "name": "amaduka",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/amaduka",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibikorwaremezo": {
+    "name": "ibikorwaremezo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/ibikorwaremezo",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umwirondoro": {
+    "name": "umwirondoro",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/umwirondoro",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amashuri": {
+    "name": "amashuri",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/amashuri",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amavuriro": {
+    "name": "amavuriro",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/amavuriro",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "pharmacy": {
+    "name": "pharmacy",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/pharmacy",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "restaurent": {
+    "name": "restaurent",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/restaurent",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "utubari": {
+    "name": "utubari",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/utubari",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "inganda": {
+    "name": "inganda",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/inganda",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amasoko": {
+    "name": "amasoko",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/amasoko",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "cooperative": {
+    "name": "cooperative",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/cooperative",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "salon_de_coiffure": {
+    "name": "salon_de_coiffure",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/salon_de_coiffure",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amabanki": {
+    "name": "amabanki",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/amabanki",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "insengero": {
+    "name": "insengero",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/insengero",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "hoteli": {
+    "name": "hoteli",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/hoteli",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagize_komite": {
+    "name": "abagize_komite",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/abagize_komite",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuyobozi": {
+    "name": "ongeramo_umuyobozi",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/ongeramo_umuyobozi",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_isibo": {
+    "name": "ongeramo_isibo",
+    "params": [],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/ongeramo_isibo",
+      "var": null
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "soma": {
+    "name": "soma",
+    "params": [
+     {
+      "name": "id",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/header",
+      "var": null
+     },
+     {
+      "view": "umudugudu/sidebar",
+      "var": null
+     },
+     {
+      "view": "umudugudu/somamatangazo",
+      "var": "$result"
+     },
+     {
+      "view": "umudugudu/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "read": {
+    "name": "read",
+    "params": [
+     {
+      "name": "a",
+      "default": null,
+      "hasDefault": false
+     }
+    ],
+    "guarded": true,
+    "views": [
+     {
+      "view": "umudugudu/soma",
+      "var": "$results"
+     }
+    ],
+    "posts": []
+   },
+   "do_upload": {
+    "name": "do_upload",
+    "params": [],
+    "guarded": false,
+    "views": [],
+    "posts": []
+   }
+  }
+ },
+ "umutekano": {
+  "class": "Umutekano",
+  "methods": {
+   "index": {
+    "name": "index",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/index",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abashyitsi": {
+    "name": "abashyitsi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/abashyitsi",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyibwe": {
+    "name": "ibyibwe",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/ibyibwe",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abaturage": {
+    "name": "abaturage",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/abaturage",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "citizen": {
+    "name": "citizen",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/citizen",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umuganda": {
+    "name": "umuganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/umuganda",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umutekano": {
+    "name": "umutekano",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/umutekano",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "invoice": {
+    "name": "invoice",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/invoice",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ayaleta": {
+    "name": "ayaleta",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/ayaleta",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amafoto": {
+    "name": "amafoto",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/amafoto",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amatangazo": {
+    "name": "amatangazo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/amatangazo",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibyaranzwe": {
+    "name": "ibyaranzwe",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/ibyaranzwe",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuryango": {
+    "name": "ongeramo_umuryango",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/ongeramo_umuryango",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imiryango": {
+    "name": "imiryango",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/imiryango",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagabo": {
+    "name": "abagabo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/abagabo",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "urubyiruko": {
+    "name": "urubyiruko",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/urubyiruko",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibicanwa": {
+    "name": "ibicanwa",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/ibicanwa",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abanyeshuri": {
+    "name": "abanyeshuri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/abanyeshuri",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abakozi": {
+    "name": "abakozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/abakozi",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kwandika_umuyobozi": {
+    "name": "kwandika_umuyobozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/kwandika_umuyobozi",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kongeramo_isibo": {
+    "name": "kongeramo_isibo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/kongeramo_isibo",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "agatanda": {
+    "name": "agatanda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/agatanda",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akarima": {
+    "name": "akarima",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/akarima",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abana": {
+    "name": "abana",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/abana",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "girinka": {
+    "name": "girinka",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/girinka",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagore": {
+    "name": "abagore",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/abagore",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "akagoroba": {
+    "name": "akagoroba",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/akagoroba",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "chat": {
+    "name": "chat",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/chat",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "igiceri": {
+    "name": "igiceri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/igiceri",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "imihigo": {
+    "name": "imihigo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/imihigo",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kureba_umuryango": {
+    "name": "kureba_umuryango",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/kureba_umuryango",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "kuzuza_umuganda": {
+    "name": "kuzuza_umuganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/kuzuza_umuganda",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amaduka": {
+    "name": "amaduka",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/amaduka",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ibikorwaremezo": {
+    "name": "ibikorwaremezo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/ibikorwaremezo",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "guhindura_umwirondoro": {
+    "name": "guhindura_umwirondoro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/guhindura_umwirondoro",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "umwirondoro": {
+    "name": "umwirondoro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/umwirondoro",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amashuri": {
+    "name": "amashuri",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/amashuri",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amavuriro": {
+    "name": "amavuriro",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/amavuriro",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "pharmacy": {
+    "name": "pharmacy",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/pharmacy",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "restaurent": {
+    "name": "restaurent",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/restaurent",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "utubari": {
+    "name": "utubari",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/utubari",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "inganda": {
+    "name": "inganda",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/inganda",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amasoko": {
+    "name": "amasoko",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/amasoko",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "cooperative": {
+    "name": "cooperative",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/cooperative",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "salon_de_coiffure": {
+    "name": "salon_de_coiffure",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/salon_de_coiffure",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "amabanki": {
+    "name": "amabanki",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/amabanki",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "insengero": {
+    "name": "insengero",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/insengero",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "hoteli": {
+    "name": "hoteli",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/hoteli",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "abagize_komite": {
+    "name": "abagize_komite",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/abagize_komite",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_umuyobozi": {
+    "name": "ongeramo_umuyobozi",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/ongeramo_umuyobozi",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   },
+   "ongeramo_isibo": {
+    "name": "ongeramo_isibo",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "umutekano/header",
+      "var": null
+     },
+     {
+      "view": "umutekano/sidebar",
+      "var": null
+     },
+     {
+      "view": "umutekano/ongeramo_isibo",
+      "var": null
+     },
+     {
+      "view": "umutekano/footer",
+      "var": null
+     }
+    ],
+    "posts": []
+   }
+  }
+ },
+ "welcome": {
+  "class": "Welcome",
+  "methods": {
+   "index": {
+    "name": "index",
+    "params": [],
+    "guarded": false,
+    "views": [],
+    "posts": []
+   },
+   "do_upload": {
+    "name": "do_upload",
+    "params": [],
+    "guarded": false,
+    "views": [
+     {
+      "view": "fileupload/upload",
+      "var": "$error"
+     }
+    ],
+    "posts": []
+   }
+  }
+ }
+}

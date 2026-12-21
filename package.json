@@ -1,0 +1,25 @@
+{
+  "name": "ums-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UMS (Unified Management System) - Express.js backend, migrated from CodeIgniter",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "legacy:import": "node scripts/legacy-mysql/import-data-from-mysql.js",
+    "legacy:verify": "node scripts/legacy-mysql/verify-import.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-session": "^2.1.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "mysql2": "^3.27.0"
+  }
+}

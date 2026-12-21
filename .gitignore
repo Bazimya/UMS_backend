@@ -1,0 +1,12 @@
+# see ../.gitignore for the full list
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.dump
+*.sql.gz
+*.bak
+dump*.sql
+backup*.sql
+/public/assets/uploads/

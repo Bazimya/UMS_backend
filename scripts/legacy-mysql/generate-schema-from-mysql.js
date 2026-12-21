@@ -1,0 +1,150 @@
+/**
+ * Phase 2a - create the PostgreSQL schema from the LIVE MySQL `ums` database.
+ *
+ * The source MySQL database is only ever READ (information_schema queries).
+ * Everything that exists in MySQL is reproduced: tables, column names, nullability,
+ * defaults, auto-increment keys, primary keys, indexes, unique keys, foreign keys
+ * (with ON DELETE / ON UPDATE rules) and the single ON UPDATE CURRENT_TIMESTAMP column.
+ *
+ * Only technical type changes are made (int(11) -> integer, double -> double precision,
+ * longtext -> text, AUTO_INCREMENT -> identity ...).
+ *
+ * String columns use the case/accent-insensitive ICU collation `ums_ci`, which is the
+ * PostgreSQL equivalent of MySQL's default utf8mb4_0900_ai_ci. Without it, comparisons such as
+ * usr_username = 'Family' or ldr_gender = 'Male' would behave differently on PostgreSQL.
+ *
+ * Usage: node scripts/legacy-mysql/generate-schema-from-mysql.js [--drop]   (--drop recreates tables in PostgreSQL only)
+ *        node scripts/legacy-mysql/generate-schema-from-mysql.js --emit <file.sql>   (write the DDL to a file instead of executing it; no PostgreSQL needed)
+ */
+require('dotenv').config({ path: require('path').join(__dirname, '..', '..', '.env') });
+const mysql = require('mysql2/promise');
+const { Client } = require('pg');
+
+const DROP = process.argv.includes('--drop');
+const EMIT = process.argv.includes('--emit') ? process.argv[process.argv.indexOf('--emit') + 1] : null;
+
+const q = (id) => '"' + String(id).replace(/"/g, '""') + '"';
+
+function pgType(col) {
+  const t = col.DATA_TYPE.toLowerCase();
+  const ct = col.COLUMN_TYPE.toLowerCase();
+  switch (t) {
+    case 'int': case 'integer': case 'mediumint': return 'integer';
+    case 'smallint': return 'smallint';
+    case 'tinyint': return 'smallint';
+    case 'bigint': return 'bigint';
+    case 'varchar': return `varchar(${col.CHARACTER_MAXIMUM_LENGTH}) COLLATE ums_ci`;
+    case 'char': return `char(${col.CHARACTER_MAXIMUM_LENGTH}) COLLATE ums_ci`;
+    case 'text': case 'tinytext': case 'mediumtext': case 'longtext': return 'text COLLATE ums_ci';
+    case 'date': return 'date';
+    case 'datetime': case 'timestamp': return 'timestamp(0) without time zone';
+    case 'time': return 'time';
+    case 'double': return 'double precision';
+    case 'float': return 'real';
+    case 'decimal': return ct.replace('decimal', 'numeric');
+    default: throw new Error(`Unmapped MySQL type ${t} (${ct}) on ${col.TABLE_NAME}.${col.COLUMN_NAME}`);
+  }
+}
+
+function pgDefault(col) {
+  let d = col.COLUMN_DEFAULT;
+  if (d === null || d === undefined) return null;
+  const s = String(d);
+  if (/^current_timestamp(\(\d*\))?$/i.test(s) || /^\(?now\(\)\)?$/i.test(s)) return 'CURRENT_TIMESTAMP';
+  if (col.DATA_TYPE === 'int' || col.DATA_TYPE === 'bigint' || col.DATA_TYPE === 'double' || col.DATA_TYPE === 'tinyint') return s;
+  return "'" + s.replace(/'/g, "''") + "'";
+}
+
+async function main() {
+  const my = await mysql.createConnection({
+    host: process.env.MYSQL_HOST, user: process.env.MYSQL_USER,
+    password: process.env.MYSQL_PASSWORD, database: process.env.MYSQL_DATABASE,
+  });
+  const pg = EMIT ? null : new Client();
+  if (pg) await pg.connect();
+  const db = process.env.MYSQL_DATABASE;
+
+  const [tables] = await my.query(
+    `SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME`, [db]);
+  const [cols] = await my.query(
+    `SELECT * FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=? ORDER BY TABLE_NAME, ORDINAL_POSITION`, [db]);
+  const [stats] = await my.query(
+    `SELECT * FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=? ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX`, [db]);
+  const [fks] = await my.query(
+    `SELECT k.TABLE_NAME, k.CONSTRAINT_NAME, k.COLUMN_NAME, k.REFERENCED_TABLE_NAME, k.REFERENCED_COLUMN_NAME,
+            r.UPDATE_RULE, r.DELETE_RULE, k.ORDINAL_POSITION
+       FROM information_schema.KEY_COLUMN_USAGE k
+       JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+         ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME AND r.TABLE_NAME=k.TABLE_NAME
+      WHERE k.TABLE_SCHEMA=? AND k.REFERENCED_TABLE_NAME IS NOT NULL
+      ORDER BY k.TABLE_NAME, k.CONSTRAINT_NAME, k.ORDINAL_POSITION`, [db]);
+
+  const ddl = [];
+  ddl.push(`CREATE COLLATION IF NOT EXISTS ums_ci (provider = icu, locale = 'und-u-ks-level1', deterministic = false)`);
+
+  if (DROP) for (const t of tables) ddl.push(`DROP TABLE IF EXISTS ${q(t.TABLE_NAME)} CASCADE`);
+
+  const triggers = [];
+  for (const { TABLE_NAME: t } of tables) {
+    const tc = cols.filter((c) => c.TABLE_NAME === t);
+    const pk = stats.filter((s) => s.TABLE_NAME === t && s.INDEX_NAME === 'PRIMARY').map((s) => s.COLUMN_NAME);
+    const lines = tc.map((c) => {
+      let l = `  ${q(c.COLUMN_NAME)} ${pgType(c)}`;
+      if (/auto_increment/i.test(c.EXTRA)) l += ' GENERATED BY DEFAULT AS IDENTITY';
+      else { const d = pgDefault(c); if (d !== null) l += ` DEFAULT ${d}`; }
+      if (c.IS_NULLABLE === 'NO') l += ' NOT NULL';
+      if (/on update/i.test(c.EXTRA)) triggers.push({ t, col: c.COLUMN_NAME });
+      return l;
+    });
+    if (pk.length) lines.push(`  PRIMARY KEY (${pk.map(q).join(', ')})`);
+    ddl.push(`CREATE TABLE ${q(t)} (\n${lines.join(',\n')}\n)`);
+
+    // secondary indexes / unique keys
+    const idx = {};
+    for (const s of stats.filter((s) => s.TABLE_NAME === t && s.INDEX_NAME !== 'PRIMARY')) {
+      (idx[s.INDEX_NAME] ||= { unique: s.NON_UNIQUE === 0, cols: [] }).cols.push(s.COLUMN_NAME);
+    }
+    for (const [name, i] of Object.entries(idx)) {
+      ddl.push(`CREATE ${i.unique ? 'UNIQUE ' : ''}INDEX ${q(t + '_' + name)} ON ${q(t)} (${i.cols.map(q).join(', ')})`);
+    }
+  }
+
+  // foreign keys last (so table order does not matter)
+  const fkGroups = {};
+  for (const f of fks) (fkGroups[f.TABLE_NAME + '|' + f.CONSTRAINT_NAME] ||= []).push(f);
+  for (const g of Object.values(fkGroups)) {
+    const f = g[0];
+    ddl.push(
+      `ALTER TABLE ${q(f.TABLE_NAME)} ADD CONSTRAINT ${q(f.CONSTRAINT_NAME)} FOREIGN KEY (${g.map((x) => q(x.COLUMN_NAME)).join(', ')}) ` +
+      `REFERENCES ${q(f.REFERENCED_TABLE_NAME)} (${g.map((x) => q(x.REFERENCED_COLUMN_NAME)).join(', ')}) ` +
+      `ON UPDATE ${f.UPDATE_RULE} ON DELETE ${f.DELETE_RULE}`);
+  }
+  // MySQL "ON UPDATE CURRENT_TIMESTAMP" columns -> BEFORE UPDATE trigger
+  for (const { t, col } of triggers) {
+    const fn = q(`${t}_${col}_touch`);
+    ddl.push(`CREATE OR REPLACE FUNCTION ${fn}() RETURNS trigger AS $$ BEGIN NEW.${q(col)} := CURRENT_TIMESTAMP; RETURN NEW; END; $$ LANGUAGE plpgsql`);
+    ddl.push(`CREATE TRIGGER ${q(`${t}_${col}_on_update`)} BEFORE UPDATE ON ${q(t)} FOR EACH ROW EXECUTE FUNCTION ${fn}()`);
+  }
+
+  if (EMIT) {
+    const header = '-- UMS schema (51 tables). Generated from the original MySQL structure by scripts/legacy-mysql/01-create-schema.js --emit.\n-- Contains structure only: no records, no credentials.\n\n';
+    require('fs').writeFileSync(EMIT, header + ddl.map((x) => x + ';').join('\n\n') + '\n');
+    console.log(`Wrote ${ddl.length} statements (${tables.length} tables) to ${EMIT}`);
+    await my.end();
+    return;
+  }
+  await pg.query('BEGIN');
+  try {
+    for (const s of ddl) await pg.query(s);
+    await pg.query('COMMIT');
+  } catch (e) {
+    await pg.query('ROLLBACK');
+    console.error('Failed statement area; rolled back.\n', e.message);
+    process.exitCode = 1;
+  }
+  if (!process.exitCode) console.log(`Created ${tables.length} tables (${ddl.length} DDL statements executed).`);
+  await my.end();
+  await pg.end();
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });
