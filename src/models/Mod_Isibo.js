@@ -28,6 +28,14 @@ module.exports = {
   abashyitsi: (isibo) => rowsOrFalse(`SELECT ums_guests.*, ${LEADER_COLS} FROM ums_guests JOIN ums_leaders ON gue_ldr_id = ldr_leader_id ${IN_ISIBO} ORDER BY gue_id`, [isibo]),
   selectFamily: (isibo) => rowsOrFalse(`SELECT ${LEADER_COLS} FROM ums_leaders ${IN_ISIBO} ORDER BY ldr_leader_id`, [isibo]),
   selectFamily1: (id) => rowsOrFalse('SELECT * FROM ums_leaders WHERE ldr_leader_id = $1', [id]),
+  /** what the household page shows under "andi makuru": the household's insurance and its imihigo (both recorded in UMS).
+   *  The original page showed made-up values here for every household. */
+  async householdProfile(id) {
+    const ins = await rows(`SELECT ubw_name FROM ums_leaders JOIN ums_ubwishingizi ON ubw_id = ldr_insurance WHERE ldr_leader_id = $1`, [id]);
+    const imihigo = await rows(`SELECT imihigo_code, imihigo, imihigo_start_date, imihigo_end_date, status FROM ums_imihigo
+      WHERE imihigo_leader_id = $1 ORDER BY imihigo_start_date DESC, imihigo_code DESC`, [id]);
+    return { insurance: ins[0] ? ins[0].ubw_name : null, imihigo };
+  },
   selectFamilyDetails: (id) => rowsOrFalse(
     `SELECT * FROM ums_members JOIN ums_leaders ON mbr_leader_id = ldr_leader_id
        JOIN ums_ubwishingizi ON mbr_insurance = ubw_id WHERE mbr_leader_id = $1 ORDER BY mbr_member_id`, [id]),

@@ -199,7 +199,8 @@ const umudugudu = {
   async kureba_umuryango(c) {
     if (!(await canAccessHousehold(c.principal, c.args.userId))) return { alert: NOT_ALLOWED, redirect: '/Umudugudu/imiryango' };
     return { data: {
-      family: await Mod_Umudugudu.selectFamily1(c.args.userId), data: await Mod_Umudugudu.selectFamilyDetails(c.args.userId) } };
+      family: await Mod_Umudugudu.selectFamily1(c.args.userId), data: await Mod_Umudugudu.selectFamilyDetails(c.args.userId),
+      profile: await Mod_Isibo.householdProfile(c.args.userId) } };
   },
   async abagize_komite(c) { return { data: { admin: await Mod_Umudugudu.selectAdmin(c.userdata('umudugudu')) } }; },
   async soma(c) {
@@ -284,7 +285,7 @@ const isibo = {
     if (!(await canAccessHousehold(c.principal, c.args.userId))) return { alert: NOT_ALLOWED, redirect: '/Isibo/imiryango' };
     const data = {
       family: await Mod_Isibo.selectFamily1(c.args.userId), data: await Mod_Isibo.selectFamilyDetails(c.args.userId),
-      insurance: await Mod_Isibo.selectInsurance() };
+      insurance: await Mod_Isibo.selectInsurance(), profile: await Mod_Isibo.householdProfile(c.args.userId) };
     if (c.post('save')) {
       const id = c.post('id');
       if (!(await canAccessHousehold(c.principal, id))) return { alert: NOT_ALLOWED, redirect: '/Isibo/imiryango' };
@@ -374,7 +375,8 @@ const akagari = {
   },
   async kureba_umuryango(c) {
     if (!(await canAccessHousehold(c.principal, c.args.userId))) return { alert: NOT_ALLOWED, redirect: '/akagari/imiryango' };
-    return { data: { family: await Mod_Isibo.selectFamily1(c.args.userId), data: await Mod_Isibo.selectFamilyDetails(c.args.userId) } };
+    return { data: { family: await Mod_Isibo.selectFamily1(c.args.userId), data: await Mod_Isibo.selectFamilyDetails(c.args.userId),
+      profile: await Mod_Isibo.householdProfile(c.args.userId) } };
   },
   // original: $id is undefined in this method (no URL argument)
   ibikorwaremezo: async () => ({ data: { data: await Mod_Isibo.igikorwa(undefined), pic: await Mod_Isibo.igikorwapic(undefined) } }),

@@ -152,3 +152,18 @@ test('the session identity and timestamps are not sent to the page', async () =>
   assert.equal(r.json.session.userid !== undefined, true);
   for (const k of ['sid', 'iat', 't']) assert.equal(k in r.json.session, false, k);
 });
+
+test('household pages show the recorded insurance and imihigo, not made-up values', async () => {
+  // the password test above changed the admin's password
+  await query('UPDATE ums_users SET usr_password = $1 WHERE usr_username = $2', [require('bcryptjs').hashSync('admin-pw', 4), 'admin']);
+  await query(`INSERT INTO ums_imihigo (imihigo_leader_id, imihigo, imihigo_start_date, imihigo_end_date, status)
+    VALUES ($1, 'Kubaka ubwiherero', '2026-01-01', '2026-12-31', 'ongoing')`, [fx.leaderId]);
+  for (const [u, p] of [['isibo', 'isibo'], ['admin', 'umudugudu'], ['akagari', 'akagari']]) {
+    const r = await page(await login(u), `${p}/kureba_umuryango/${fx.leaderId}`);
+    assert.equal(r.json.data.profile.insurance, 'Mutuelle', p);
+    assert.deepEqual(r.json.data.profile.imihigo.map((m) => m.imihigo), ['Kubaka ubwiherero'], p);
+  }
+  // another household's imihigo are not mixed in
+  const other = await page(await login('admin2'), `umudugudu/kureba_umuryango/${fx.leaderId2}`);
+  assert.deepEqual(other.json.data.profile.imihigo, []);
+});
