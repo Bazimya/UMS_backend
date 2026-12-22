@@ -72,9 +72,12 @@ module.exports = {
       [firstname, lastname, nid, phone, id]);
     await pool.query('UPDATE ums_users SET usr_isibo=$1 WHERE usr_id=$2', [isibo, user]);
   },
-  // ORIGINAL BEHAVIOUR PRESERVED: the WHERE clause is commented out in the PHP source, so this updates EVERY user.
-  async updatePassword(password) {
-    await pool.query('UPDATE ums_users SET usr_password=$1, usr_isibo=$2', [hash(password), 1]);
+  // The PHP original had its WHERE clause commented out (changed every user's password and reset every usr_isibo to 1).
+  // Fixed: only the given user's password changes. Returns true when that user exists.
+  async updatePassword(userId, password) {
+    if (userId == null || userId === '') throw new Error('updatePassword: no user id');
+    const r = await pool.query('UPDATE ums_users SET usr_password=$1 WHERE usr_id=$2', [hash(password), userId]);
+    return r.rowCount === 1;
   },
   async registerHeader(fn, ln, dob, id, sex, ubu, isano, insur, phone, houseNumber, uname, password, email = 'none') {
     const userId = await insert('ums_users', { usr_username: uname, usr_password: hash(password), usr_roles_id: 2 }, 'usr_id');

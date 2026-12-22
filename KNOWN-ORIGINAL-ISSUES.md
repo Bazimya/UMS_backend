@@ -6,6 +6,10 @@ The migration is a faithful copy, so these behaviours were reproduced on purpose
 1. **`Umudugudu::guhindura_umwirondoro`** (change password) runs `UPDATE ums_users SET usr_password = ?, usr_isibo = 1` with
    the `WHERE usr_id = …` commented out in `Mod_Umudugudu::updatePassword`. One password change overwrites the password of *every* user.
    (`backend/src/models/Mod_Umudugudu.js`, `updatePassword`)
+   **FIXED:** only the logged-in user's password changes and `usr_isibo` is left alone. The controller also checked a `send`
+   field the form never posts (its button is `submit`), so the form did nothing; it now accepts `submit` and requires the
+   new and confirm fields to match. The route also required an `id` URL argument the sidebar link never passes (500 error on
+   opening the page); it is now optional in `src/routes/manifest.json`.
 2. **No authorization by role.** Controllers only check that someone is logged in: any logged-in user can open any staff page
    (`/Umudugudu/...`, `/Akagari/...`) and the `Imibereho`, `Iterambere`, `Umutekano` pages need no login at all.
 3. Output is not escaped (PHP `echo`), so text stored in the database that contains HTML is rendered as HTML (stored XSS) – kept, because

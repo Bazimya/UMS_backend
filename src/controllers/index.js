@@ -111,9 +111,16 @@ const umudugudu = {
     return { data: { admin: await Mod_Umudugudu.viewAdmin(c.args.id), amasibo: await Mod_Umudugudu.selectAmasibo(village_id) } };
   },
   async guhindura_umwirondoro(c) {
-    if (c.post('send')) {
-      await Mod_Umudugudu.updatePassword(c.post('password'));
-      return { redirect: '/umudugudu/index' };
+    // The form's button is name="submit" (the original checked 'send', so the form never did anything).
+    if (c.post('submit') || c.post('send')) {
+      const userId = c.userdata('userid');
+      if (userId == null || userId === '') return { redirect: LOGIN };
+      const pass = c.post('newpassword');
+      if (pass == null || pass === '' || pass !== c.post('password')) {
+        return { alert: 'Passwords are empty or do not match, try again', redirect: '/umudugudu/guhindura_umwirondoro' };
+      }
+      await Mod_Umudugudu.updatePassword(userId, pass);
+      return { alert: 'Password changed', redirect: '/umudugudu/index' };
     }
     return { data: {} };
   },
