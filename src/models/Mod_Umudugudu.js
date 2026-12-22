@@ -25,14 +25,15 @@ async function getPayed(cfg, village_id, year, month) {
 }
 
 module.exports = {
-  // $village_id is undefined in the original method, so CodeIgniter generated "ldr_village_code IS NULL"
-  abaturage: () => rowsOrFalse(
+  // Jurisdiction (2026-12-22): every list below is limited to the leader's village. The original used an undefined
+  // $village_id here ("ldr_village_code IS NULL", always empty) and returned every row of the database elsewhere.
+  abaturage: (village) => rowsOrFalse(
     `SELECT *, ${AGE_YEARS('ldr_dob')} AS age, ${AGE_MONTHS('ldr_dob')} AS mnth, ${AGE_DAYS('ldr_dob')} AS dy
-       FROM ums_leaders JOIN ums_category ON ldr_category_code = cat_cotegory_code WHERE ldr_village_code IS NULL ORDER BY ldr_leader_id`),
+       FROM ums_leaders JOIN ums_category ON ldr_category_code = cat_cotegory_code WHERE ldr_village_code = $1 ORDER BY ldr_leader_id`, [village]),
   amatangazoAll: () => rowsOrFalse('SELECT * FROM ums_amatangazo ORDER BY ama_id DESC'),
   amatangazoOne: (id) => rowsOrFalse(
     'SELECT * FROM ums_amatangazo JOIN ums_admin ON ama_created_by = adm_user_id WHERE ama_id = $1', [id]),
-  abashyitsi: () => rowsOrFalse('SELECT * FROM ums_guests JOIN ums_leaders ON gue_ldr_id = ldr_leader_id ORDER BY gue_id'),
+  abashyitsi: (village) => rowsOrFalse('SELECT * FROM ums_guests JOIN ums_leaders ON gue_ldr_id = ldr_leader_id WHERE ldr_village_code = $1 ORDER BY gue_id', [village]),
   selectIbyaranzwe: (id) => rowsOrFalse(
     `SELECT * FROM ums_amatangazo JOIN ums_admin ON ama_created_by = adm_id JOIN ums_isibo ON ama_isibo = isibo_code
       WHERE isibo_code = $1 AND ama_category = 'ayaleta' ORDER BY ama_id DESC`, [id]),
@@ -41,7 +42,7 @@ module.exports = {
   selectAdmin: (village_id) => rowsOrFalse(
     `SELECT * FROM ums_admin JOIN ums_users ON adm_user_id = usr_id JOIN ums_isibo ON usr_isibo = isibo_code
        JOIN ums_roles ON usr_roles_id = roles_id WHERE adm_village_code = $1 ORDER BY adm_id`, [village_id]),
-  selectUmuganda: () => rowsOrFalse('SELECT * FROM ums_umuganda ORDER BY umg_id'),
+  selectUmuganda: (village) => rowsOrFalse('SELECT * FROM ums_umuganda WHERE umg_village = $1 ORDER BY umg_id', [village]),
   itangazo(t, b, p, isibo, owner) {
     return insert('ums_amatangazo', {
       ama_title: t, ama_desc: b, ama_file: p, ama_category: 'ayaleta', ama_isibo: isibo, ama_created_by: owner,
@@ -62,8 +63,9 @@ module.exports = {
   },
   insertAkagoroba: (village_id, title, desc, participant) => insert('ums_parent_evening', {
     pare_title: title, pare_descrption: desc, pare_participant: participant, village_code: village_id }),
-  insertIsibo: (isibo_name, isibo_code) => insert('ums_isibo', {
-    isibo_code, isibo_name, isibo_village_code: 1 }),
+  // original hard-coded isibo_village_code 1: the isibo now belongs to the leader's own village
+  insertIsibo: (isibo_name, isibo_code, village) => insert('ums_isibo', {
+    isibo_code, isibo_name, isibo_village_code: village }),
   insertUmuganda: (title, description, itariki, abitabiriye, abagore, abagabo, urubyiruko, agaciro) => insert('ums_umuganda', {
     umg_title: title, umg_description: description, umg_date: itariki, umg_participant: abitabiriye, umg_abagore: abagore,
     umg_abagabo: abagabo, umg_urubyiruko: urubyiruko, umg_agaciro: agaciro, umg_amafoto: 1, umg_village: 1 }),
@@ -87,13 +89,15 @@ module.exports = {
   },
   selectCategory: () => rowsOrFalse('SELECT * FROM ums_category ORDER BY cat_cotegory_code'),
   selectInsurance: () => rowsOrFalse('SELECT * FROM ums_ubwishingizi ORDER BY ubw_id'),
-  selectFamily: () => rowsOrFalse('SELECT * FROM ums_leaders ORDER BY ldr_leader_id'),
+  selectFamily: (village) => rowsOrFalse('SELECT * FROM ums_leaders WHERE ldr_village_code = $1 ORDER BY ldr_leader_id', [village]),
   selectAkagoroba: () => rowsOrFalse('SELECT * FROM ums_parent_evening ORDER BY pare_id'),
   selectFamily1: (id) => rowsOrFalse('SELECT * FROM ums_leaders WHERE ldr_leader_id = $1', [id]),
   selectFamilyDetails: (id) => rowsOrFalse(
     'SELECT * FROM ums_members JOIN ums_leaders ON mbr_leader_id = ldr_leader_id WHERE mbr_leader_id = $1 ORDER BY mbr_member_id', [id]),
-  selectPeople: (g) => rowsOrFalse('SELECT * FROM ums_leaders WHERE ldr_gender = $1 ORDER BY ldr_leader_id', [g]),
-  selectYouth: () => rowsOrFalse(`SELECT *, ${AGE_YEARS('ldr_dob')} AS age FROM ums_leaders ORDER BY ldr_leader_id`),
+  selectPeople: (g, village) => rowsOrFalse('SELECT * FROM ums_leaders WHERE ldr_gender = $1 AND ldr_village_code = $2 ORDER BY ldr_leader_id', [g, village]),
+  selectYouth: (village) => rowsOrFalse(`SELECT *, ${AGE_YEARS('ldr_dob')} AS age FROM ums_leaders WHERE ldr_village_code = $1 ORDER BY ldr_leader_id`, [village]),
+  /** is this ums_admin row (committee member) in the given village? */
+  adminInVillage: async (adm_id, village) => (await rows('SELECT 1 FROM ums_admin WHERE adm_id = $1 AND adm_village_code = $2', [adm_id, village])).length > 0,
   async selectAmasibo(village_id) {
     return orNull(await rows('SELECT * FROM ums_isibo WHERE isibo_village_code = $1 ORDER BY isibo_code', [village_id]));
   },

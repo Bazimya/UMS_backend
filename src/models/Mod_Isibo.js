@@ -5,6 +5,10 @@ const { gmdate } = require('../lib/php');
 const { hash } = require('./passwords');
 
 const orNull = async (p) => { const r = await p; return r.length ? r : null; };
+// Jurisdiction (2026-12-22): lists are limited to households whose head's account belongs to the leader's isibo.
+// The original returned every household / member / guest of the whole database.
+const IN_ISIBO = 'JOIN ums_users hh_u ON hh_u.usr_id = ldr_used_id AND hh_u.usr_isibo = $1';
+const LEADER_COLS = 'ums_leaders.*';
 
 module.exports = {
   async registerHeader(fn, ln, dob, id, sex, ubu, isano, insur, phone, houseNumber, uname, password, isibo, email = 'none') {
@@ -32,27 +36,28 @@ module.exports = {
   },
   selectCategory: () => rowsOrFalse('SELECT * FROM ums_category ORDER BY cat_cotegory_code'),
   // NB: the original ignores $id and joins every user with its isibo
-  isibo: () => orNull(rows('SELECT * FROM ums_users JOIN ums_isibo ON usr_isibo = isibo_code ORDER BY usr_id')),
+  // original ignored $id and used the first user of the database: now the logged-in user's own isibo
+  isibo: (userId) => orNull(rows('SELECT isibo_code, isibo_name, isibo_village_code FROM ums_users JOIN ums_isibo ON usr_isibo = isibo_code WHERE usr_id = $1', [userId])),
   soma: (id) => orNull(rows('SELECT * FROM ums_amatangazo WHERE ama_id = $1', [id])),
   selectInsurance: () => rowsOrFalse('SELECT * FROM ums_ubwishingizi ORDER BY ubw_id'),
-  umuganda: () => rowsOrFalse('SELECT * FROM ums_umuganda ORDER BY umg_id'),
-  abashyitsi: () => rowsOrFalse('SELECT * FROM ums_guests JOIN ums_leaders ON gue_ldr_id = ldr_leader_id ORDER BY gue_id'),
-  selectFamily: () => rowsOrFalse('SELECT * FROM ums_leaders ORDER BY ldr_leader_id'),
+  umuganda: (village) => rowsOrFalse('SELECT * FROM ums_umuganda WHERE umg_village = $1 ORDER BY umg_id', [village]),
+  abashyitsi: (isibo) => rowsOrFalse(`SELECT ums_guests.*, ${LEADER_COLS} FROM ums_guests JOIN ums_leaders ON gue_ldr_id = ldr_leader_id ${IN_ISIBO} ORDER BY gue_id`, [isibo]),
+  selectFamily: (isibo) => rowsOrFalse(`SELECT ${LEADER_COLS} FROM ums_leaders ${IN_ISIBO} ORDER BY ldr_leader_id`, [isibo]),
   selectFamily1: (id) => rowsOrFalse('SELECT * FROM ums_leaders WHERE ldr_leader_id = $1', [id]),
   selectFamilyDetails: (id) => rowsOrFalse(
     `SELECT * FROM ums_members JOIN ums_leaders ON mbr_leader_id = ldr_leader_id
        JOIN ums_ubwishingizi ON mbr_insurance = ubw_id WHERE mbr_leader_id = $1 ORDER BY mbr_member_id`, [id]),
-  selectPeaple: (g) => rowsOrFalse('SELECT * FROM ums_leaders WHERE ldr_gender = $1 ORDER BY ldr_leader_id', [g]),
+  selectPeaple: (g, isibo) => rowsOrFalse(`SELECT ${LEADER_COLS} FROM ums_leaders ${IN_ISIBO} WHERE ldr_gender = $2 ORDER BY ldr_leader_id`, [isibo, g]),
   selectYouth: () => rowsOrFalse(`SELECT *, ${AGE_YEARS('ldr_dob')} AS age FROM ums_leaders ORDER BY ldr_leader_id`),
   async selectForAnn(id = 12) {
     const r = await rows(
       `SELECT * FROM ums_admin JOIN ums_users ON adm_user_id = usr_id JOIN ums_isibo ON usr_isibo = isibo_code WHERE usr_id = $1`, [id]);
     return r.length ? r : false;
   },
-  abaturage: () => rowsOrFalse(
-    `SELECT *, ${AGE_YEARS('ldr_dob')} AS age, ${AGE_MONTHS('ldr_dob')} AS mnth, ${AGE_DAYS('ldr_dob')} AS dy
-       FROM ums_leaders JOIN ums_category ON ldr_category_code = cat_cotegory_code
-       JOIN ums_ubwishingizi ON ldr_insurance = ubw_id ORDER BY ldr_leader_id`),
+  abaturage: (isibo) => rowsOrFalse(
+    `SELECT ${LEADER_COLS}, ums_category.*, ums_ubwishingizi.*, ${AGE_YEARS('ldr_dob')} AS age, ${AGE_MONTHS('ldr_dob')} AS mnth, ${AGE_DAYS('ldr_dob')} AS dy
+       FROM ums_leaders ${IN_ISIBO} JOIN ums_category ON ldr_category_code = cat_cotegory_code
+       JOIN ums_ubwishingizi ON ldr_insurance = ubw_id ORDER BY ldr_leader_id`, [isibo]),
   amashuri: (id, cat) => rowsOrFalse(
     `SELECT * FROM ums_ibikorwa_doc JOIN ums_village ON ibi_village = village_code
       WHERE village_code = $1 AND ibi_category = $2 ORDER BY ibi_id`, [id, cat]),
@@ -62,11 +67,13 @@ module.exports = {
   amatangazoAll: () => rowsOrFalse('SELECT * FROM ums_amatangazo ORDER BY ama_id DESC'),
   amatangazoOne: (id) => rowsOrFalse(
     'SELECT * FROM ums_amatangazo JOIN ums_admin ON ama_created_by = adm_user_id WHERE ama_id = $1', [id]),
-  ubudehe: () => rowsOrFalse(
-    `SELECT * FROM ums_members JOIN ums_leaders ON mbr_leader_id = ldr_leader_id
-       JOIN ums_category ON ldr_category_code = cat_cotegory_code ORDER BY mbr_member_id`),
-  ubwishingizi: () => rowsOrFalse('SELECT * FROM ums_members JOIN ums_ubwishingizi ON mbr_insurance = ubw_id ORDER BY mbr_member_id'),
-  selectChild: () => rowsOrFalse(`SELECT *, ${AGE_YEARS('mbr_dob')} AS age FROM ums_members ORDER BY mbr_member_id`),
+  ubudehe: (isibo) => rowsOrFalse(
+    `SELECT ums_members.*, ${LEADER_COLS}, ums_category.* FROM ums_members JOIN ums_leaders ON mbr_leader_id = ldr_leader_id ${IN_ISIBO}
+       JOIN ums_category ON ldr_category_code = cat_cotegory_code ORDER BY mbr_member_id`, [isibo]),
+  ubwishingizi: (isibo) => rowsOrFalse(`SELECT ums_members.*, ums_ubwishingizi.* FROM ums_members JOIN ums_ubwishingizi ON mbr_insurance = ubw_id
+       JOIN ums_leaders ON mbr_leader_id = ldr_leader_id ${IN_ISIBO} ORDER BY mbr_member_id`, [isibo]),
+  selectChild: (isibo) => rowsOrFalse(`SELECT ums_members.*, ${AGE_YEARS('mbr_dob')} AS age FROM ums_members
+       JOIN ums_leaders ON mbr_leader_id = ldr_leader_id ${IN_ISIBO} ORDER BY mbr_member_id`, [isibo]),
   itangazo(t, b, p, isibo, owner) {
     return insert('ums_amatangazo', {
       ama_title: t, ama_desc: b, ama_file: p, ama_category: 'ayaleta', ama_isibo: isibo, ama_created_by: owner,

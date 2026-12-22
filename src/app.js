@@ -8,13 +8,29 @@ const pages = require('./routes/pages');
 
 const app = express();
 app.disable('x-powered-by');
+const PROD = process.env.NODE_ENV === 'production';
+if (PROD && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32)) {
+  throw new Error('SESSION_SECRET must be set to a long random value in production');
+}
+if (PROD) app.set('trust proxy', 1);
+
+// baseline security headers (no extra dependency)
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'same-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' });
+  if (PROD) res.set('Strict-Transport-Security', 'max-age=31536000');
+  next();
+});
 
 // CodeIgniter config: sess_cookie_name = ci_session, sess_expiration = 7200
 app.use(cookieSession({
-  name: 'ci_session', keys: [process.env.SESSION_SECRET || 'change-me'], maxAge: 7200 * 1000, httpOnly: true, sameSite: 'lax' }));
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+  name: 'ci_session', keys: [process.env.SESSION_SECRET || 'change-me'], maxAge: 7200 * 1000, httpOnly: true, sameSite: 'lax',
+  secure: PROD }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(express.json({ limit: '1mb' }));
 
+app.use('/api/v1', require('./api'));
 app.use('/api', pages);
 
 // Isibo::read($id) printed the PDF of an announcement (view isibo/soma): headers + readfile()
@@ -48,7 +64,9 @@ app.use('/api', (req, res) => res.status(404).json({ error: '404 Page Not Found'
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).json({ error: err.message, dbError: Boolean(err.code && /^[0-9A-Z]{5}$/.test(err.code)) });
+  const dbError = Boolean(err.code && /^[0-9A-Z]{5}$/.test(err.code));
+  // production: never leak SQL or stack details to the browser
+  res.status(500).json({ error: PROD ? 'Internal error' : err.message, dbError });
 });
 
 module.exports = app;

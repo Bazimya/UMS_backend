@@ -12,6 +12,9 @@ The migration is a faithful copy, so these behaviours were reproduced on purpose
    opening the page); it is now optional in `src/routes/manifest.json`.
 2. **No authorization by role.** Controllers only check that someone is logged in: any logged-in user can open any staff page
    (`/Umudugudu/...`, `/Akagari/...`) and the `Imibereho`, `Iterambere`, `Umutekano` pages need no login at all.
+   **FIXED (Phase 2):** each section is limited to its roles (`SECTION_ROLES` in `src/routes/pages.js`), the committee
+   sections need a committee or village-leader login, lists are limited to the leader's village / isibo / cell, and
+   household, guest and invoice ids are checked against the caller's jurisdiction or household.
 3. Output is not escaped (PHP `echo`), so text stored in the database that contains HTML is rendered as HTML (stored XSS) – kept, because
    some fields (announcement bodies, activity descriptions) deliberately contain markup. CSRF protection is disabled, as in the original.
 4. Passwords were stored and compared in plain text (now bcrypt – see README). New users created by the admin forms get password `123`

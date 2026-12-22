@@ -112,6 +112,9 @@ module.exports = {
   getEjohezaByLeaderId: (id) => getByLeaderId('ejoheza', id),
   getIgiceriByLeaderId: (id) => getByLeaderId('igiceri', id),
   getTransactionById: async (t) => orNull(await rows('SELECT * FROM ums_transactions WHERE trs_id = $1', [t])),
+  /** ownership checks (the original let any family dismiss any guest / open any invoice by id) */
+  guestBelongsTo: async (gid, leader) => (await rows('SELECT 1 FROM ums_guests WHERE gue_id = $1 AND gue_ldr_id = $2', [gid, leader])).length > 0,
+  transactionBelongsTo: async (trx, leader) => (await rows('SELECT 1 FROM ums_transactions WHERE trs_id = $1 AND trs_leader_id = $2', [trx, leader])).length > 0,
   saveUmutekanoTrans: (l, t, m) => saveTrans('umutekano', l, t, m),
   saveIsukuTrans: (l, t, m) => saveTrans('isuku', l, t, m),
   saveEjohezaTrans: (l, t, m) => saveTrans('ejoheza', l, t, m),

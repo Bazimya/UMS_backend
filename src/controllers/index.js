@@ -18,6 +18,12 @@ const Mod_Akagari = require('../models/Mod_Akagari');
 const fm = require('../models/Family_Model');
 const { doUpload, doUploadAny } = require('../lib/upload');
 const paypack = require('../lib/paypack');
+const { pool } = require('../db');
+const { canAccessHousehold, audit, HOME } = require('../lib/auth');
+
+const NOT_ALLOWED = 'Ntabwo wemerewe kubona aya makuru. / You are not allowed to see this record.';
+const MAX_FAILED_LOGINS = 5;
+const LOCK_MINUTES = 15;
 
 const first = (rows) => (Array.isArray(rows) ? rows[0] : undefined);
 const LOGIN = '/Login';
@@ -28,7 +34,29 @@ const login = {
     const uname = c.post('username');
     const pass = c.post('password');
     if (uname != null && uname !== '' && pass != null && pass !== '') {
-      const row = await LoginModel.validateLogin(uname, pass);
+      // lockout after repeated failures (per username); suspended / deactivated accounts cannot log in
+      const locked = (await pool.query(
+        'SELECT 1 FROM ums_users WHERE usr_username = $1 AND usr_locked_until > now()', [uname])).rowCount > 0;
+      if (locked) {
+        await audit(c.req, 'login.locked', 'user', uname);
+        return { alert: `Konti yafunzwe by'agateganyo. Ongera ugerageze nyuma y'iminota ${LOCK_MINUTES}. / Account temporarily locked.`, redirect: '/Login/' };
+      }
+      let row = await LoginModel.validateLogin(uname, pass);
+      if (row) {
+        const st = (await pool.query('SELECT usr_status FROM ums_users WHERE usr_id = $1', [row.usr_id])).rows[0];
+        if (st && st.usr_status !== 'active') {
+          await audit(c.req, 'login.inactive', 'user', row.usr_id);
+          return { alert: 'Konti yawe ntikora. Vugana n\'umuyobozi wawe. / This account is not active.', redirect: '/Login/' };
+        }
+        await pool.query('UPDATE ums_users SET usr_failed_logins = 0, usr_locked_until = NULL, usr_last_login = now() WHERE usr_id = $1', [row.usr_id]);
+        await audit(c.req, 'login.success', 'user', row.usr_id);
+      } else {
+        await pool.query(`UPDATE ums_users SET usr_failed_logins = usr_failed_logins + 1,
+            usr_locked_until = CASE WHEN usr_failed_logins + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE usr_locked_until END
+          WHERE usr_username = $1`, [uname, MAX_FAILED_LOGINS, LOCK_MINUTES]);
+        await audit(c.req, 'login.failed', 'user', uname);
+        row = null;
+      }
       if (row) {
         if (row.roles_name === 'Family') {
           const leader = await LoginModel.selectLeaderByUserId(row.usr_id);
@@ -37,11 +65,11 @@ const login = {
             firstname: leader.ldr_firstname, lastname: leader.ldr_lastname, umudugudu: leader.ldr_village_code });
           return { redirect: '/' };
         }
-        const admin = first(await LoginModel.selectAdminByUserId(row.usr_id));
+        const admin = first(await LoginModel.selectAdminByUserId(row.usr_id)) || {};
         c.setUserdata({
           userid: row.usr_id, admin_id: admin.adm_id, firstname: admin.adm_firstname, lastname: admin.adm_lastname,
           umudugudu: admin.adm_village_code, isibo: row.usr_isibo });
-        return { redirect: row.roles_name === 'Admin' ? '/Umudugudu' : '/' + row.roles_name };
+        return { redirect: HOME[row.roles_name] || '/' + row.roles_name };
       }
       return { alert: 'Invalid Username / Password, Try again', redirect: '/Login/' };
     }
@@ -57,10 +85,11 @@ const logout = {
 };
 
 /* ------------------------------------------------------------------ Umudugudu (village) */
+const vill = (c) => c.principal.villageCode;
 const umudugudu = {
-  abashyitsi: async () => ({ data: { data: await Mod_Umudugudu.abashyitsi() } }),
-  abaturage: async () => ({ data: { data: await Mod_Umudugudu.abaturage() } }),
-  umuganda: async () => ({ data: { data: await Mod_Umudugudu.selectUmuganda() } }),
+  abashyitsi: async (c) => ({ data: { data: await Mod_Umudugudu.abashyitsi(vill(c)) } }),
+  abaturage: async (c) => ({ data: { data: await Mod_Umudugudu.abaturage(vill(c)) } }),
+  umuganda: async (c) => ({ data: { data: await Mod_Umudugudu.selectUmuganda(vill(c)) } }),
   umutekano: (c) => payedSearch(c, Mod_Umudugudu.getIsukuPayed),   // original: renders umudugudu/isuku
   isuku: (c) => payedSearch(c, Mod_Umudugudu.getIsukuPayed),
   igiceri: (c) => payedSearch(c, Mod_Umudugudu.getIgiceriPayed),
@@ -81,11 +110,11 @@ const umudugudu = {
     }
     return { data: { data: await Mod_Umudugudu.selectCategory(), insurance: await Mod_Umudugudu.selectInsurance() } };
   },
-  imiryango: async () => ({ data: { data: await Mod_Umudugudu.selectFamily() } }),
-  abagabo: async (c) => ({ data: { data: await Mod_Umudugudu.selectPeople(c.args.a) } }),
-  abagore: async (c) => ({ data: { data: await Mod_Umudugudu.selectPeople(c.args.a) } }),
-  urubyiruko: async () => ({ data: { data: await Mod_Umudugudu.selectYouth() } }),
-  abana: async () => ({ data: { data: await Mod_Umudugudu.selectYouth() } }),
+  imiryango: async (c) => ({ data: { data: await Mod_Umudugudu.selectFamily(vill(c)) } }),
+  abagabo: async (c) => ({ data: { data: await Mod_Umudugudu.selectPeople(c.args.a, vill(c)) } }),
+  abagore: async (c) => ({ data: { data: await Mod_Umudugudu.selectPeople(c.args.a, vill(c)) } }),
+  urubyiruko: async (c) => ({ data: { data: await Mod_Umudugudu.selectYouth(vill(c)) } }),
+  abana: async (c) => ({ data: { data: await Mod_Umudugudu.selectYouth(vill(c)) } }),
   async kwandika_umuyobozi(c) {
     const village_id = c.userdata('umudugudu');
     if (c.post('send')) {
@@ -104,7 +133,11 @@ const umudugudu = {
   },
   async edit_umuyobozi(c) {
     const village_id = c.userdata('umudugudu');
+    if (c.principal.role !== 'SystemAdmin' && !(await Mod_Umudugudu.adminInVillage(c.args.id, vill(c)))) {
+      return { alert: NOT_ALLOWED, redirect: '/umudugudu/abagize_komite' };
+    }
     if (c.post('update')) {
+      await audit(c.req, 'committee.update', 'ums_admin', c.args.id);
       await Mod_Umudugudu.updateAdmin(c.post('firstname'), c.post('lastname'), c.post('nid'), c.post('phone'), c.args.id, c.post('isibo'), c.post('user_id'));
       return { redirect: '/umudugudu/abagize_komite' };
     }
@@ -126,7 +159,8 @@ const umudugudu = {
   },
   async kongeramo_isibo(c) {
     if (c.post('send')) {
-      await Mod_Umudugudu.insertIsibo(c.post('isibo_name'), c.post('isibo_code'));
+      await Mod_Umudugudu.insertIsibo(c.post('isibo_name'), c.post('isibo_code'), vill(c));
+      await audit(c.req, 'isibo.create', 'isibo', c.post('isibo_code'));
       return { redirect: '/umudugudu/index' };
     }
     return { data: {} };
@@ -141,6 +175,7 @@ const umudugudu = {
   },
   akagoroba: async () => ({ data: { data: await Mod_Umudugudu.selectAkagoroba() } }),
   async kureba_umuryango(c) {
+    if (!(await canAccessHousehold(c.principal, c.args.userId))) return { alert: NOT_ALLOWED, redirect: '/Umudugudu/imiryango' };
     return { data: {
       family: await Mod_Umudugudu.selectFamily1(c.args.userId), data: await Mod_Umudugudu.selectFamilyDetails(c.args.userId) } };
   },
@@ -185,9 +220,10 @@ async function payedSearch(c, fn) {
 }
 
 /* ------------------------------------------------------------------ Isibo */
+const isb = (c) => c.principal.isiboCode;
 const isibo = {
-  abashyitsi: async () => ({ data: { data: await Mod_Isibo.abashyitsi() } }),
-  umuganda: async () => ({ data: { data: await Mod_Isibo.umuganda() } }),
+  abashyitsi: async (c) => ({ data: { data: await Mod_Isibo.abashyitsi(isb(c)) } }),
+  umuganda: async (c) => ({ data: { data: await Mod_Isibo.umuganda(c.principal.villageCode) } }),
   ayaleta: async () => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll() } }),
   soma: async (c) => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll(), data: await Mod_Isibo.amatangazoOne(c.args.id) } }),
   amatangazo: async () => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll(), data: await Mod_Isibo.selectAmatangazo() } }),
@@ -199,6 +235,7 @@ const isibo = {
     const data = { data: await Mod_Isibo.selectCategory(), insurance: await Mod_Isibo.selectInsurance() };
     const row = first(await Mod_Isibo.isibo(c.userdata('userid')));
     if (c.post('save')) {
+      if (!row) return { alert: NOT_ALLOWED, redirect: '/Isibo/index' };
       await Mod_Isibo.registerHeader(
         c.post('fname'), c.post('lname'), c.post('birthday'), c.post('id'), c.post('sex'), c.post('ubudehe'), c.post('isano'),
         c.post('insurance'), c.post('tel'), c.post('houseNumber'), c.post('uname'), c.post('password'), row.isibo_code, c.post('email'));
@@ -206,20 +243,23 @@ const isibo = {
     }
     return { data };
   },
-  imiryango: async () => ({ data: { data: await Mod_Isibo.selectFamily() } }),
-  abagabo: async (c) => ({ data: { data: await Mod_Isibo.selectPeaple(c.args.a) } }),
-  abagore: async (c) => ({ data: { data: await Mod_Isibo.selectPeaple(c.args.a) } }),
-  urubyiruko: async () => ({ data: { data: await Mod_Isibo.selectChild() } }),
-  abana: async () => ({ data: { data: await Mod_Isibo.selectChild() } }),
-  abaturage: async () => ({ data: { data: await Mod_Isibo.abaturage() } }),
-  ubudehe: async () => ({ data: { data: await Mod_Isibo.ubudehe() } }),
-  ubwishingizi: async () => ({ data: { data: await Mod_Isibo.ubwishingizi() } }),
+  imiryango: async (c) => ({ data: { data: await Mod_Isibo.selectFamily(isb(c)) } }),
+  abagabo: async (c) => ({ data: { data: await Mod_Isibo.selectPeaple(c.args.a, isb(c)) } }),
+  abagore: async (c) => ({ data: { data: await Mod_Isibo.selectPeaple(c.args.a, isb(c)) } }),
+  urubyiruko: async (c) => ({ data: { data: await Mod_Isibo.selectChild(isb(c)) } }),
+  abana: async (c) => ({ data: { data: await Mod_Isibo.selectChild(isb(c)) } }),
+  abaturage: async (c) => ({ data: { data: await Mod_Isibo.abaturage(isb(c)) } }),
+  ubudehe: async (c) => ({ data: { data: await Mod_Isibo.ubudehe(isb(c)) } }),
+  ubwishingizi: async (c) => ({ data: { data: await Mod_Isibo.ubwishingizi(isb(c)) } }),
   async kureba_umuryango(c) {
+    if (!(await canAccessHousehold(c.principal, c.args.userId))) return { alert: NOT_ALLOWED, redirect: '/Isibo/imiryango' };
     const data = {
       family: await Mod_Isibo.selectFamily1(c.args.userId), data: await Mod_Isibo.selectFamilyDetails(c.args.userId),
       insurance: await Mod_Isibo.selectInsurance() };
     if (c.post('save')) {
       const id = c.post('id');
+      if (!(await canAccessHousehold(c.principal, id))) return { alert: NOT_ALLOWED, redirect: '/Isibo/imiryango' };
+      await audit(c.req, 'member.create', 'household', id);
       await Mod_Isibo.registerMember(c.post('fname'), c.post('lname'), c.post('tel'), c.post('nid'), c.post('email'),
         c.post('dob'), c.post('isano'), c.post('sex'), id, c.post('ins'));
       return { redirect: '/isibo/kureba_umuryango/' + id };
@@ -301,6 +341,7 @@ const akagari = {
     return { redirect: '/akagari/abagize_komite' };
   },
   async kureba_umuryango(c) {
+    if (!(await canAccessHousehold(c.principal, c.args.userId))) return { alert: NOT_ALLOWED, redirect: '/akagari/imiryango' };
     return { data: { family: await Mod_Isibo.selectFamily1(c.args.userId), data: await Mod_Isibo.selectFamilyDetails(c.args.userId) } };
   },
   // original: $id is undefined in this method (no URL argument)
@@ -320,6 +361,7 @@ const orNull = (r) => (r ? r : null);
 const family = {
   async abashyitsi(c) { return { data: { selected: orNull(await fm.getGuestsByLeaderId(c.userdata('leader_id'))) } }; },
   async dismiss(c) {
+    if (!(await fm.guestBelongsTo(c.args.gid, c.userdata('leader_id')))) return { alert: NOT_ALLOWED, redirect: '/Family/abashyitsi' };
     await fm.dismissGuestById(c.args.gid, fm.getCurrentUnixDate());
     return { alert: 'Wemeje ko umushyitsi yatashye!', redirect: '/Family/abashyitsi' };
   },
@@ -358,6 +400,7 @@ const family = {
   async invoice(c) {
     const { table, transaction } = c.args;
     if (table !== '' && transaction !== '') {
+      if (!(await fm.transactionBelongsTo(transaction, c.userdata('leader_id')))) return { alert: NOT_ALLOWED, redirect: '/Family/kwishyura' };
       return { data: {
         table, selected: orNull(await fm.getInvoice(table, transaction)),
         address: orNull(await fm.getAddressByLeaderId(c.userdata('leader_id'))) } };

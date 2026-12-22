@@ -9,6 +9,23 @@ const express = require('express');
 const multer = require('multer');
 const manifest = require('./manifest.json');
 const handlers = require('../controllers');
+const { loadPrincipal, HOME } = require('../lib/auth');
+
+/**
+ * Role-based access to the legacy sections (decision 2026-12-22: enforce everywhere).
+ * The original only checked that someone was logged in, and Imibereho / Iterambere / Umutekano needed no login.
+ * Each section's sidebar links only to its own section, so this does not break navigation.
+ */
+const SECTION_ROLES = {
+  umudugudu: ['Admin', 'SystemAdmin'],
+  isibo: ['Isibo', 'SystemAdmin'],
+  akagari: ['Akagari', 'SystemAdmin'],
+  family: ['Family'],
+  imibereho: ['Imibereho', 'Admin', 'SystemAdmin'],
+  iterambere: ['Iterambere', 'Admin', 'SystemAdmin'],
+  umutekano: ['Umutekano', 'Admin', 'SystemAdmin'],
+};
+const DENIED = 'Ntabwo wemerewe gufungura iyi paji. / You are not allowed to open this page.';
 
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage() }).any();
@@ -29,6 +46,18 @@ function makeContext(req, args) {
     file: (field) => files.find((f) => f.fieldname === field),
     files: (field) => files.filter((f) => f.fieldname === field || f.fieldname === field + '[]'),
   };
+}
+
+/** Never send credentials to the browser: several legacy queries SELECT * from ums_users. */
+const SECRET_KEYS = new Set(['usr_password', 'usr_failed_logins', 'usr_locked_until']);
+function scrub(v) {
+  if (Array.isArray(v)) return v.map(scrub);
+  if (v && typeof v === 'object' && !(v instanceof Date)) {
+    const o = {};
+    for (const [k, x] of Object.entries(v)) if (!SECRET_KEYS.has(k)) o[k] = scrub(x);
+    return o;
+  }
+  return v;
 }
 
 function publicSession(sess) {
@@ -61,13 +90,23 @@ async function dispatch(req, res, next) {
     }
 
     const c = makeContext(req, args);
-    const sessionOk = c.userdata('userid') != null && c.userdata('userid') !== '';
-    if (m.guarded && !sessionOk) return res.json({ redirect: '/Login' });
+    const roles = SECTION_ROLES[ctrlKey];
+    if (m.guarded || roles) {
+      const p = await loadPrincipal(req);
+      if (!p) {
+        if (req.session && req.session.userid != null) req.session = null; // stale cookie of a suspended/removed account
+        return res.json({ redirect: '/Login' });
+      }
+      if (roles && !roles.includes(p.role)) {
+        return res.status(403).json({ alert: DENIED, redirect: HOME[p.role] || '/', session: publicSession(req.session) });
+      }
+      c.principal = p;
+    }
 
     const handler = Object.hasOwn(handlers, ctrlKey) && Object.hasOwn(handlers[ctrlKey], methodKey) ? handlers[ctrlKey][methodKey] : undefined;
     const result = handler ? await handler(c) : { data: {} };
     if (req.session) req.session.t = Date.now();
-    res.json({ ...result, session: publicSession(req.session) });
+    res.json({ ...scrub(result), session: publicSession(req.session) });
   } catch (e) { next(e); }
 }
 
