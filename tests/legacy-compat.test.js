@@ -76,7 +76,7 @@ test('genuine legacy accounts behave exactly as before: same redirects, legacy s
   const hash = bcrypt.hashSync('Legacy-pass-1', 10);
   await q(`INSERT INTO ums_roles (roles_name) VALUES ('Admin'), ('Family')`);
   const roleId = async (n) => (await q('SELECT roles_id FROM ums_roles WHERE roles_name = $1', [n])).rows[0].roles_id;
-  await q(`INSERT INTO ums_village (village_code, cell_code, village_name) VALUES (1, 1, 'Legacy village') ON CONFLICT DO NOTHING`);
+  await q(`INSERT INTO ums_village (village_code, cell_code, village_name) VALUES (1, 101, 'Legacy village') ON CONFLICT DO NOTHING`);
   // legacy village administrator (role Admin + ums_admin row)
   const a = (await q(`INSERT INTO ums_users (usr_username, usr_password, usr_roles_id, usr_isibo) VALUES ('legacy.admin', $1, $2, 1) RETURNING usr_id`, [hash, await roleId('Admin')])).rows[0].usr_id;
   await q(`INSERT INTO ums_admin (adm_firstname, adm_lastname, adm_nid, adm_phone, adm_village_code, adm_user_id) VALUES ('Old', 'Admin', 1, '0780000000', 1, $1)`, [a]);

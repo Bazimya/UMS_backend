@@ -22,8 +22,8 @@ test('the migration runner is idempotent and records applied files', async () =>
   const { execFileSync } = require('child_process');
   const out = execFileSync(process.execPath, ['scripts/migrate.js'], { cwd: require('path').join(__dirname, '..'), env: process.env }).toString();
   assert.match(out, /up to date/);
-  const files = (await env.db.pool.query('SELECT filename FROM ums_schema_migrations ORDER BY filename')).rows.map((r) => r.filename);
-  const onDisk = require('fs').readdirSync(require('path').join(__dirname, '..', 'migrations')).filter((f) => /^\d+.*\.sql$/.test(f)).sort();
+  const files = (await env.db.pool.query('SELECT name FROM ums_schema_migrations ORDER BY name')).rows.map((r) => r.name);
+  const onDisk = require('fs').readdirSync(require('path').join(__dirname, '..', 'migrations')).filter((f) => /^\d+.*\.sql$/.test(f) && !f.endsWith('.down.sql')).sort();
   assert.deepEqual(files, onDisk, 'every migration file is applied and recorded');
   assert.ok(files.length >= 6);
 });

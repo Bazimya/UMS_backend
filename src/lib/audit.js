@@ -1,6 +1,6 @@
 'use strict';
 // Audit logging. Records are written INSIDE the caller's transaction (so a change and its audit record commit or
-// fail together). The table is append-only (database trigger), see migrations/002_admin_foundation.sql.
+// fail together). The table is append-only (database trigger), see migrations/008_admin_foundation.sql.
 
 const SENSITIVE_KEY = /pass(word)?|hash|secret|token|authorization|cookie|private.?key|ciphertext/i;
 

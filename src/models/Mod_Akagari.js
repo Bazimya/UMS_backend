@@ -38,6 +38,11 @@ module.exports = {
   abashyitsi: (v) => rowsOrFalse(
     `SELECT * FROM ums_guests JOIN ums_leaders ON gue_ldr_id = ldr_leader_id JOIN ums_village ON ldr_village_code = village_code
        JOIN ums_cell ON cell_code = c_cell_code WHERE c_cell_code = $1 ORDER BY gue_id`, [v]),
+  // reports (kuranga) of households in this cell only, names only (was: Mod_Isibo's unscoped SELECT *)
+  selectAmatangazo: (v) => rowsOrFalse(
+    `SELECT ann_id, ann_title, ann_body, ann_pic, ann_created_date, ldr_firstname, ldr_lastname
+       FROM ums_announcement JOIN ums_leaders ON ann_leader_id = ldr_leader_id JOIN ums_village ON ldr_village_code = village_code
+       JOIN ums_cell ON cell_code = c_cell_code WHERE c_cell_code = $1 ORDER BY ann_id DESC`, [v]),
   abayobozi: (v, cat) => rowsOrFalse(
     `SELECT * FROM ums_admin JOIN ums_users ON adm_user_id = usr_id JOIN ums_village ON adm_village_code = village_code
        JOIN ums_cell ON cell_code = c_cell_code JOIN ums_roles ON usr_roles_id = roles_id

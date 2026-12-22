@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Permission and role codes. The rows themselves are seeded by migrations/002_admin_foundation.sql
+ * Permission and role codes. The rows themselves are seeded by migrations/008_admin_foundation.sql
  * (tests/authz.test.js fails if a code here is missing from the database).
  *
  * To add a capability for a future module (Isibo / Akagali): INSERT it into ums_authz_permissions, map it to the

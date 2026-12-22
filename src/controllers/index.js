@@ -18,6 +18,26 @@ const Mod_Akagari = require('../models/Mod_Akagari');
 const fm = require('../models/Family_Model');
 const { doUpload, doUploadAny } = require('../lib/upload');
 const paypack = require('../lib/paypack');
+const { pool } = require('../db');
+const { canAccessHousehold, audit, HOME, startSession, revokeSession } = require('../lib/auth');
+const { registerHousehold, addMember } = require('../services/households');
+const { HttpError } = require('../api/http');
+
+const NOT_ALLOWED = 'Ntabwo wemerewe kubona aya makuru. / You are not allowed to see this record.';
+
+/** legacy form -> shared service (src/services/households.js); a refusal comes back as the page's alert, as legacy pages do */
+const FIELD_RW = { nid: 'Indangamuntu', phone: 'Telefoni', username: 'Izina ukoresha', password: "Ijambo ry'ibanga", house: "Nimero y'inzu",
+  dob: "Itariki y'amavuko", firstname: 'Izina', lastname: 'Irindi zina', gender: 'Igitsina', category_code: 'Ubudehe',
+  insurance_id: 'Ubwishingizi', email: 'Imeri', relationship: 'Isano', isibo_code: 'Isibo' };
+async function viaService(fn, back) {
+  try { return { ok: await fn() }; } catch (e) {
+    if (!(e instanceof HttpError)) throw e;
+    const fields = e.details && typeof e.details === 'object' ? Object.entries(e.details).map(([k, v]) => `${FIELD_RW[k] || k}: ${v}`) : [];
+    return { refused: { alert: [e.message, ...fields].join('\n'), redirect: back } };
+  }
+}
+const MAX_FAILED_LOGINS = 5;
+const LOCK_MINUTES = 15;
 
 const first = (rows) => (Array.isArray(rows) ? rows[0] : undefined);
 const LOGIN = '/Login';
@@ -28,11 +48,38 @@ const login = {
     const uname = c.post('username');
     const pass = c.post('password');
     if (uname != null && uname !== '' && pass != null && pass !== '') {
-      const row = await LoginModel.validateLogin(uname, pass);
+      // lockout after repeated failures (per username); suspended / deactivated accounts cannot log in
+      const locked = (await pool.query(
+        'SELECT 1 FROM ums_users WHERE usr_username = $1 AND usr_locked_until > now()', [uname])).rowCount > 0;
+      if (locked) {
+        await audit(c.req, 'login.locked', 'user', uname);
+        return { alert: `Konti yafunzwe by'agateganyo. Ongera ugerageze nyuma y'iminota ${LOCK_MINUTES}. / Account temporarily locked.`, redirect: '/Login/' };
+      }
+      let row = await LoginModel.validateLogin(uname, pass);
       if (row) {
-        // accounts of the role/permission system have no legacy profile row: sign them in through the new session instead of crashing (null -> legacy flow unchanged)
+        const st = (await pool.query('SELECT usr_status FROM ums_users WHERE usr_id = $1', [row.usr_id])).rows[0];
+        if (st && st.usr_status !== 'active') {
+          await audit(c.req, 'login.inactive', 'user', row.usr_id);
+          return { alert: 'Konti yawe ntikora. Vugana n\'umuyobozi wawe. / This account is not active.', redirect: '/Login/' };
+        }
+        const { usr_last_login: loginAt } = (await pool.query(
+          'UPDATE ums_users SET usr_failed_logins = 0, usr_locked_until = NULL, usr_last_login = now() WHERE usr_id = $1 RETURNING usr_last_login',
+          [row.usr_id])).rows[0];
+        row.loginAt = loginAt;
+        await audit(c.req, 'login.success', 'user', row.usr_id);
+      } else {
+        await pool.query(`UPDATE ums_users SET usr_failed_logins = usr_failed_logins + 1,
+            usr_locked_until = CASE WHEN usr_failed_logins + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE usr_locked_until END
+          WHERE usr_username = $1`, [uname, MAX_FAILED_LOGINS, LOCK_MINUTES]);
+        await audit(c.req, 'login.failed', 'user', uname);
+        row = null;
+      }
+      if (row) {
+        // accounts of the role/permission system have no legacy profile row: sign them in through the new session instead of crashing
+        // (null -> legacy flow unchanged). Lockout, status and last-login checks above apply to them too.
         const modern = await require('../lib/unifiedLogin').handleNewStyleLogin(row.usr_id, c);
         if (modern) return modern;
+        startSession(c.req.session, row.loginAt);
         if (row.roles_name === 'Family') {
           const leader = await LoginModel.selectLeaderByUserId(row.usr_id);
           c.setUserdata({
@@ -40,11 +87,11 @@ const login = {
             firstname: leader.ldr_firstname, lastname: leader.ldr_lastname, umudugudu: leader.ldr_village_code });
           return { redirect: '/' };
         }
-        const admin = first(await LoginModel.selectAdminByUserId(row.usr_id));
+        const admin = first(await LoginModel.selectAdminByUserId(row.usr_id)) || {};
         c.setUserdata({
           userid: row.usr_id, admin_id: admin.adm_id, firstname: admin.adm_firstname, lastname: admin.adm_lastname,
           umudugudu: admin.adm_village_code, isibo: row.usr_isibo });
-        return { redirect: row.roles_name === 'Admin' ? '/Umudugudu' : '/' + row.roles_name };
+        return { redirect: HOME[row.roles_name] || '/' + row.roles_name };
       }
       return { alert: 'Invalid Username / Password, Try again', redirect: '/Login/' };
     }
@@ -54,42 +101,45 @@ const login = {
 
 const logout = {
   async index(c) {
-    if (c.userdata('userid') != null && c.userdata('userid') !== '') c.unsetUserdata('userid');
-    c.unsetUserdata('auth_user');                // also ends a session started for a role/permission account
+    c.unsetUserdata('auth_user');                // ends a session started for a role/permission account
+    if (c.userdata('userid') != null && c.userdata('userid') !== '') {
+      await revokeSession(c.req.session);   // a copy of this cookie must not keep working after logout
+      c.unsetUserdata('userid');
+    }
     return { redirect: LOGIN };
   },
 };
 
 /* ------------------------------------------------------------------ Umudugudu (village) */
+const vill = (c) => c.principal.villageCode;
 const umudugudu = {
-  abashyitsi: async () => ({ data: { data: await Mod_Umudugudu.abashyitsi() } }),
-  abaturage: async () => ({ data: { data: await Mod_Umudugudu.abaturage() } }),
-  umuganda: async () => ({ data: { data: await Mod_Umudugudu.selectUmuganda() } }),
+  abashyitsi: async (c) => ({ data: { data: await Mod_Umudugudu.abashyitsi(vill(c)) } }),
+  abaturage: async (c) => ({ data: { data: await Mod_Umudugudu.abaturage(vill(c)) } }),
+  umuganda: async (c) => ({ data: { data: await Mod_Umudugudu.selectUmuganda(vill(c)) } }),
   umutekano: (c) => payedSearch(c, Mod_Umudugudu.getIsukuPayed),   // original: renders umudugudu/isuku
   isuku: (c) => payedSearch(c, Mod_Umudugudu.getIsukuPayed),
   igiceri: (c) => payedSearch(c, Mod_Umudugudu.getIgiceriPayed),
   ayaleta: async () => ({ data: { amatangazo: await Mod_Umudugudu.amatangazoAll() } }),
-  amatangazo: async () => ({ data: {
-    amatangazo: await Mod_Umudugudu.amatangazoAll(), data: await Mod_Umudugudu.selectAmatangazo() } }),
+  amatangazo: async (c) => ({ data: {
+    amatangazo: await Mod_Umudugudu.amatangazoAll(), data: await Mod_Umudugudu.selectAmatangazo(vill(c)) } }),
   async ibyaranzwe(c) {
     const row = first(await Mod_Umudugudu.selectForAnn(c.userdata('userid')));
     return { data: { amatangazo: await Mod_Umudugudu.amatangazoAll(), data: await Mod_Umudugudu.selectIbyaranzwe(row.isibo_code) } };
   },
   async ongeramo_umuryango(c) {
+    // The original saved every household in village 2 without an isibo (a database error). This form has no isibo
+    // field and a household cannot be placed without one, so registration goes through UMS+, which asks for it.
     if (c.post('save')) {
-      await Mod_Umudugudu.registerHeader(
-        c.post('fname'), c.post('lname'), c.post('birthday'), c.post('id'), c.post('sex'), c.post('ubudehe'),
-        c.post('isano'), c.post('insurance'), c.post('tel'), c.post('houseNumber'), c.post('uname'),
-        c.post('password'), c.post('email'));
-      return { redirect: '/Umudugudu/index' };
+      return { alert: "Andika umuryango muri UMS+ (hitamo isibo yawo). / Register the household in UMS+, where you choose its isibo.",
+        redirect: '/app/households/new' };
     }
     return { data: { data: await Mod_Umudugudu.selectCategory(), insurance: await Mod_Umudugudu.selectInsurance() } };
   },
-  imiryango: async () => ({ data: { data: await Mod_Umudugudu.selectFamily() } }),
-  abagabo: async (c) => ({ data: { data: await Mod_Umudugudu.selectPeople(c.args.a) } }),
-  abagore: async (c) => ({ data: { data: await Mod_Umudugudu.selectPeople(c.args.a) } }),
-  urubyiruko: async () => ({ data: { data: await Mod_Umudugudu.selectYouth() } }),
-  abana: async () => ({ data: { data: await Mod_Umudugudu.selectYouth() } }),
+  imiryango: async (c) => ({ data: { data: await Mod_Umudugudu.selectFamily(vill(c)) } }),
+  abagabo: async (c) => ({ data: { data: await Mod_Umudugudu.selectPeople(c.args.a, vill(c)) } }),
+  abagore: async (c) => ({ data: { data: await Mod_Umudugudu.selectPeople(c.args.a, vill(c)) } }),
+  urubyiruko: async (c) => ({ data: { data: await Mod_Umudugudu.selectYouth(vill(c)) } }),
+  abana: async (c) => ({ data: { data: await Mod_Umudugudu.selectYouth(vill(c)) } }),
   async kwandika_umuyobozi(c) {
     const village_id = c.userdata('umudugudu');
     if (c.post('send')) {
@@ -108,22 +158,36 @@ const umudugudu = {
   },
   async edit_umuyobozi(c) {
     const village_id = c.userdata('umudugudu');
+    if (c.principal.role !== 'SystemAdmin' && !(await Mod_Umudugudu.adminInVillage(c.args.id, vill(c)))) {
+      return { alert: NOT_ALLOWED, redirect: '/umudugudu/abagize_komite' };
+    }
     if (c.post('update')) {
+      await audit(c.req, 'committee.update', 'ums_admin', c.args.id);
       await Mod_Umudugudu.updateAdmin(c.post('firstname'), c.post('lastname'), c.post('nid'), c.post('phone'), c.args.id, c.post('isibo'), c.post('user_id'));
       return { redirect: '/umudugudu/abagize_komite' };
     }
     return { data: { admin: await Mod_Umudugudu.viewAdmin(c.args.id), amasibo: await Mod_Umudugudu.selectAmasibo(village_id) } };
   },
   async guhindura_umwirondoro(c) {
-    if (c.post('send')) {
-      await Mod_Umudugudu.updatePassword(c.post('password'));
-      return { redirect: '/umudugudu/index' };
+    // The form's button is name="submit" (the original checked 'send', so the form never did anything).
+    if (c.post('submit') || c.post('send')) {
+      const userId = c.userdata('userid');
+      if (userId == null || userId === '') return { redirect: LOGIN };
+      const pass = c.post('newpassword');
+      if (pass == null || pass === '' || pass !== c.post('password')) {
+        return { alert: 'Passwords are empty or do not match, try again', redirect: '/umudugudu/guhindura_umwirondoro' };
+      }
+      const changedAt = await Mod_Umudugudu.updatePassword(userId, pass);
+      if (changedAt) c.req.session.iat = changedAt.getTime();   // other sessions of this account end; this one stays
+      await audit(c.req, 'password.change', 'user', userId);
+      return { alert: 'Password changed', redirect: '/umudugudu/index' };
     }
     return { data: {} };
   },
   async kongeramo_isibo(c) {
     if (c.post('send')) {
-      await Mod_Umudugudu.insertIsibo(c.post('isibo_name'), c.post('isibo_code'));
+      await Mod_Umudugudu.insertIsibo(c.post('isibo_name'), c.post('isibo_code'), vill(c));
+      await audit(c.req, 'isibo.create', 'isibo', c.post('isibo_code'));
       return { redirect: '/umudugudu/index' };
     }
     return { data: {} };
@@ -138,8 +202,10 @@ const umudugudu = {
   },
   akagoroba: async () => ({ data: { data: await Mod_Umudugudu.selectAkagoroba() } }),
   async kureba_umuryango(c) {
+    if (!(await canAccessHousehold(c.principal, c.args.userId))) return { alert: NOT_ALLOWED, redirect: '/Umudugudu/imiryango' };
     return { data: {
-      family: await Mod_Umudugudu.selectFamily1(c.args.userId), data: await Mod_Umudugudu.selectFamilyDetails(c.args.userId) } };
+      family: await Mod_Umudugudu.selectFamily1(c.args.userId), data: await Mod_Umudugudu.selectFamilyDetails(c.args.userId),
+      profile: await Mod_Isibo.householdProfile(c.args.userId) } };
   },
   async abagize_komite(c) { return { data: { admin: await Mod_Umudugudu.selectAdmin(c.userdata('umudugudu')) } }; },
   async soma(c) {
@@ -182,12 +248,13 @@ async function payedSearch(c, fn) {
 }
 
 /* ------------------------------------------------------------------ Isibo */
+const isb = (c) => c.principal.isiboCode;
 const isibo = {
-  abashyitsi: async () => ({ data: { data: await Mod_Isibo.abashyitsi() } }),
-  umuganda: async () => ({ data: { data: await Mod_Isibo.umuganda() } }),
+  abashyitsi: async (c) => ({ data: { data: await Mod_Isibo.abashyitsi(isb(c)) } }),
+  umuganda: async (c) => ({ data: { data: await Mod_Isibo.umuganda(c.principal.villageCode) } }),
   ayaleta: async () => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll() } }),
   soma: async (c) => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll(), data: await Mod_Isibo.amatangazoOne(c.args.id) } }),
-  amatangazo: async () => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll(), data: await Mod_Isibo.selectAmatangazo() } }),
+  amatangazo: async (c) => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll(), data: await Mod_Isibo.selectAmatangazo(isb(c)) } }),
   async ibyaranzwe(c) {
     const row = first(await Mod_Isibo.selectForAnn(c.userdata('userid')));
     return { data: { amatangazo: await Mod_Isibo.amatangazoAll(), data: await Mod_Isibo.selectIbyaranzwe(row.isibo_code) } };
@@ -196,29 +263,41 @@ const isibo = {
     const data = { data: await Mod_Isibo.selectCategory(), insurance: await Mod_Isibo.selectInsurance() };
     const row = first(await Mod_Isibo.isibo(c.userdata('userid')));
     if (c.post('save')) {
-      await Mod_Isibo.registerHeader(
-        c.post('fname'), c.post('lname'), c.post('birthday'), c.post('id'), c.post('sex'), c.post('ubudehe'), c.post('isano'),
-        c.post('insurance'), c.post('tel'), c.post('houseNumber'), c.post('uname'), c.post('password'), row.isibo_code, c.post('email'));
-      return { redirect: '/Isibo/index' };
+      if (!row) return { alert: NOT_ALLOWED, redirect: '/Isibo/index' };
+      if (c.post('comfirmPassword') != null && c.post('comfirmPassword') !== c.post('password')) {
+        return { alert: "Amagambo y'ibanga ntabwo ahura. / The passwords do not match.", redirect: '/Isibo/ongeramo_umuryango' };
+      }
+      // the form field is spelled "houseNummber" in the page; accept both spellings
+      const res = await viaService(() => registerHousehold(c.req, c.principal, {
+        isibo_code: row.isibo_code, house: c.post('houseNumber') ?? c.post('houseNummber'), category_code: c.post('ubudehe'),
+        insurance_id: c.post('insurance'), firstname: c.post('fname'), lastname: c.post('lname'), gender: c.post('sex'),
+        dob: c.post('birthday'), nid: c.post('id'), phone: c.post('tel'), email: c.post('email'), username: c.post('uname'),
+        password: c.post('password') }), '/Isibo/ongeramo_umuryango');
+      if (res.refused) return res.refused;
+      return { alert: 'Umuryango wanditswe neza. / Household registered.', redirect: '/Isibo/kureba_umuryango/' + res.ok.household_id };
     }
     return { data };
   },
-  imiryango: async () => ({ data: { data: await Mod_Isibo.selectFamily() } }),
-  abagabo: async (c) => ({ data: { data: await Mod_Isibo.selectPeaple(c.args.a) } }),
-  abagore: async (c) => ({ data: { data: await Mod_Isibo.selectPeaple(c.args.a) } }),
-  urubyiruko: async () => ({ data: { data: await Mod_Isibo.selectChild() } }),
-  abana: async () => ({ data: { data: await Mod_Isibo.selectChild() } }),
-  abaturage: async () => ({ data: { data: await Mod_Isibo.abaturage() } }),
-  ubudehe: async () => ({ data: { data: await Mod_Isibo.ubudehe() } }),
-  ubwishingizi: async () => ({ data: { data: await Mod_Isibo.ubwishingizi() } }),
+  imiryango: async (c) => ({ data: { data: await Mod_Isibo.selectFamily(isb(c)) } }),
+  abagabo: async (c) => ({ data: { data: await Mod_Isibo.selectPeaple(c.args.a, isb(c)) } }),
+  abagore: async (c) => ({ data: { data: await Mod_Isibo.selectPeaple(c.args.a, isb(c)) } }),
+  urubyiruko: async (c) => ({ data: { data: await Mod_Isibo.selectChild(isb(c)) } }),
+  abana: async (c) => ({ data: { data: await Mod_Isibo.selectChild(isb(c)) } }),
+  abaturage: async (c) => ({ data: { data: await Mod_Isibo.abaturage(isb(c)) } }),
+  ubudehe: async (c) => ({ data: { data: await Mod_Isibo.ubudehe(isb(c)) } }),
+  ubwishingizi: async (c) => ({ data: { data: await Mod_Isibo.ubwishingizi(isb(c)) } }),
   async kureba_umuryango(c) {
+    if (!(await canAccessHousehold(c.principal, c.args.userId))) return { alert: NOT_ALLOWED, redirect: '/Isibo/imiryango' };
     const data = {
       family: await Mod_Isibo.selectFamily1(c.args.userId), data: await Mod_Isibo.selectFamilyDetails(c.args.userId),
-      insurance: await Mod_Isibo.selectInsurance() };
+      insurance: await Mod_Isibo.selectInsurance(), profile: await Mod_Isibo.householdProfile(c.args.userId) };
     if (c.post('save')) {
       const id = c.post('id');
-      await Mod_Isibo.registerMember(c.post('fname'), c.post('lname'), c.post('tel'), c.post('nid'), c.post('email'),
-        c.post('dob'), c.post('isano'), c.post('sex'), id, c.post('ins'));
+      if (!(await canAccessHousehold(c.principal, id))) return { alert: NOT_ALLOWED, redirect: '/Isibo/imiryango' };
+      const res = await viaService(() => addMember(c.req, c.principal, id, {
+        firstname: c.post('fname'), lastname: c.post('lname'), phone: c.post('tel'), nid: c.post('nid'), email: c.post('email'),
+        dob: c.post('dob'), relationship: c.post('isano'), gender: c.post('sex'), insurance_id: c.post('ins') }), '/isibo/kureba_umuryango/' + id);
+      if (res.refused) return res.refused;
       return { redirect: '/isibo/kureba_umuryango/' + id };
     }
     return { data };
@@ -226,6 +305,8 @@ const isibo = {
   ibikorwaremezo: async (c) => ({ data: { data: await Mod_Isibo.igikorwa(c.args.id), pic: await Mod_Isibo.igikorwapic(c.args.id) } }),
   async read(c) {
     const row = first(await Mod_Isibo.soma(c.args.a));
+    // a missing notice: the original read $row->ama_file of nothing (PHP notice, blank page); this port threw a 500
+    if (!row) return { alert: 'Iri tangazo ntiribonetse. / Announcement not found.', redirect: '/Isibo/ayaleta' };
     return { data: { data: row.ama_file } };
   },
   async do_upload_ikira(c) {   // see umudugudu.do_upload_ikira for the (preserved) behaviour
@@ -278,7 +359,7 @@ const akagari = {
   },
   ayaleta: async () => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll() } }),
   soma: async (c) => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll(), data: await Mod_Isibo.amatangazoOne(c.args.id) } }),
-  amatangazo: async () => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll(), data: await Mod_Isibo.selectAmatangazo() } }),
+  amatangazo: async (c) => ({ data: { amatangazo: await Mod_Isibo.amatangazoAll(), data: await Mod_Akagari.selectAmatangazo(await cellOf(c)) } }),
   async ibyaranzwe(c) {
     const row = first(await Mod_Isibo.selectForAnn(c.userdata('userid')));
     return { data: { amatangazo: await Mod_Isibo.amatangazoAll(), data: await Mod_Isibo.selectIbyaranzwe(row.isibo_code) } };
@@ -298,7 +379,9 @@ const akagari = {
     return { redirect: '/akagari/abagize_komite' };
   },
   async kureba_umuryango(c) {
-    return { data: { family: await Mod_Isibo.selectFamily1(c.args.userId), data: await Mod_Isibo.selectFamilyDetails(c.args.userId) } };
+    if (!(await canAccessHousehold(c.principal, c.args.userId))) return { alert: NOT_ALLOWED, redirect: '/akagari/imiryango' };
+    return { data: { family: await Mod_Isibo.selectFamily1(c.args.userId), data: await Mod_Isibo.selectFamilyDetails(c.args.userId),
+      profile: await Mod_Isibo.householdProfile(c.args.userId) } };
   },
   // original: $id is undefined in this method (no URL argument)
   ibikorwaremezo: async () => ({ data: { data: await Mod_Isibo.igikorwa(undefined), pic: await Mod_Isibo.igikorwapic(undefined) } }),
@@ -317,11 +400,12 @@ const orNull = (r) => (r ? r : null);
 const family = {
   async abashyitsi(c) { return { data: { selected: orNull(await fm.getGuestsByLeaderId(c.userdata('leader_id'))) } }; },
   async dismiss(c) {
+    if (!(await fm.guestBelongsTo(c.args.gid, c.userdata('leader_id')))) return { alert: NOT_ALLOWED, redirect: '/Family/abashyitsi' };
     await fm.dismissGuestById(c.args.gid, fm.getCurrentUnixDate());
     return { alert: 'Wemeje ko umushyitsi yatashye!', redirect: '/Family/abashyitsi' };
   },
   async amatangazo(c) { return { data: { selected: orNull(await fm.getAmatangazo(c.userdata('isibo'))) } }; },
-  async ibyaranzwe() { return { data: { selected: orNull(await fm.getAnnouncements()) } }; },
+  async ibyaranzwe(c) { return { data: { selected: orNull(await fm.getAnnouncements(c.userdata('leader_id'))) } }; },
   async igiceri(c) { return { data: { selected: orNull(await fm.getIgiceriByLeaderId(c.userdata('leader_id'))) } }; },
   async ejoheza(c) { return { data: { selected: orNull(await fm.getEjohezaByLeaderId(c.userdata('leader_id'))) } }; },
   async isuku(c) { return { data: { selected: orNull(await fm.getIsukuByLeaderId(c.userdata('leader_id'))) } }; },
@@ -355,6 +439,7 @@ const family = {
   async invoice(c) {
     const { table, transaction } = c.args;
     if (table !== '' && transaction !== '') {
+      if (!(await fm.transactionBelongsTo(transaction, c.userdata('leader_id')))) return { alert: NOT_ALLOWED, redirect: '/Family/kwishyura' };
       return { data: {
         table, selected: orNull(await fm.getInvoice(table, transaction)),
         address: orNull(await fm.getAddressByLeaderId(c.userdata('leader_id'))) } };

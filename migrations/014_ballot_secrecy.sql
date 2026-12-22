@@ -32,5 +32,5 @@ CREATE TRIGGER ums_election_participation_coarse BEFORE INSERT ON ums_election_p
 
 -- activation hardening: a code that keeps being tried with wrong National ID / date of birth locks itself
 ALTER TABLE ums_account_invitations ADD COLUMN inv_failed_attempts integer NOT NULL DEFAULT 0;
-INSERT INTO ums_settings (st_key, st_value, st_description) VALUES
+INSERT INTO ums_platform_settings (st_key, st_value, st_description) VALUES
   ('invitation_max_failed_attempts', '5', 'Wrong National ID / date of birth attempts after which an activation code is revoked and must be re-issued.');

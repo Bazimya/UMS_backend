@@ -7,11 +7,13 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "migrate": "node scripts/migrate.js",
+    "migrate": "node scripts/migrate.js up",
     "legacy:import": "node scripts/legacy-mysql/import-data-from-mysql.js",
     "legacy:verify": "node scripts/legacy-mysql/verify-import.js",
-    "test": "node --test --test-concurrency=2 \"tests/*.test.js\"",
-    "admin:create": "node scripts/create-admin.js"
+    "migrate:status": "node scripts/migrate.js status",
+    "migrate:down": "node scripts/migrate.js down",
+    "admin:create": "node scripts/create-admin.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\" \"tests/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

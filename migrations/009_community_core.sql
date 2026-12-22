@@ -9,14 +9,14 @@ ALTER TABLE ums_user_roles DROP CONSTRAINT IF EXISTS ums_user_roles_ur_scope_typ
 ALTER TABLE ums_user_roles ADD CONSTRAINT ums_user_roles_ur_scope_type_check CHECK (ur_scope_type IN ('PLATFORM', 'AKAGALI', 'ISIBO', 'HOUSEHOLD'));
 
 -- platform settings (Senior Admin editable, audited)
-CREATE TABLE ums_settings (
+CREATE TABLE ums_platform_settings (
   st_key varchar(60) PRIMARY KEY,
   st_value jsonb NOT NULL,
   st_description text NOT NULL,
   st_updated_by integer REFERENCES ums_users (usr_id),
   st_updated_at timestamptz NOT NULL DEFAULT now()
 );
-INSERT INTO ums_settings (st_key, st_value, st_description) VALUES
+INSERT INTO ums_platform_settings (st_key, st_value, st_description) VALUES
   ('adult_age_years', '18', 'Age from which a resident is an adult (adults need a National ID to receive an account). To be confirmed by the community rules.'),
   ('relocation_completion_hours', '24', 'Target hours between closing the old Isibo registration and completing the new one; later completion needs an explanation.'),
   ('invitation_valid_hours', '168', 'Hours an account activation code stays valid.');

@@ -56,7 +56,7 @@ The latest reported test results are:
 - Frontend: 11 tests passed.
 - Admin browser checks: 46 passed.
 
-The existing database has already received migration `002_admin_foundation.sql`, and the first Senior Admin account exists.
+The existing database has already received migration `002_admin_foundation.sql` (now `008_admin_foundation.sql`), and the first Senior Admin account exists.
 
 Preserve working functionality and existing records.
 

@@ -119,7 +119,7 @@ Rehearsed on a restored copy of the real `public` schema (68 tables, 5 users inc
   "up to date".
 * **Works on legacy-shaped data:** smoke test on the copy with the real cells/villages/Isibo (leader creation, household registration,
   activation, verification, reports, dashboard, legacy login page) – all pass.
-* **Rollback:** no automatic down-migration. `docs/rollback/rollback-003-to-008.sql` (manual, outside the migrations folder) restores the
+* **Rollback:** no automatic down-migration. `migrations/009..014_*.down.sql` (run with `npm run migrate:down -- --confirm`, newest first; the former manual script was replaced by these) restores the
   original structure and **refuses to run if any new-module data exists**. Rehearsed: migrate → rollback → all 68 tables identical to the
   original → migrate again. After real data exists, rollback is intentionally impossible: restore a backup or roll forward.
 * **Deployment order:** migrate first, then start the new code (the new code needs `ums_ballot_queue` and the new tables). Apply **003–008
