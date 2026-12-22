@@ -36,8 +36,8 @@ app.use('/api', pages);
 // Isibo::read($id) printed the PDF of an announcement (view isibo/soma): headers + readfile()
 app.get(/^\/isibo\/read\/([^/]+)\/?$/i, async (req, res, next) => {
   try {
-    const uid = req.session && req.session.userid;
-    if (uid === undefined || uid === null || uid === '') return res.redirect('/Login');
+    // same session checks as every other page (an active account; not logged out, idle or superseded by a password change)
+    if (!(await require('./lib/auth').loadPrincipal(req))) return res.redirect('/Login');
     const row = (await require('./models/Mod_Isibo').soma(decodeURIComponent(req.params[0])) || [])[0];
     if (!row) throw new Error('Trying to get property \'ama_file\' of non-object');
     const file = path.join(require('./lib/upload').PUBLIC_DIR, row.ama_file);

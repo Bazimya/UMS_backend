@@ -97,8 +97,15 @@ module.exports = {
     if (isiboData == null) return null;
     return orNull(await rows('SELECT * FROM ums_umuganda WHERE umg_village = $1 ORDER BY umg_date DESC', [isiboData[0].isibo_village_code]));
   },
-  getAnnouncements: async () => orNull(await rows(
-    'SELECT * FROM ums_announcement JOIN ums_leaders ON ann_leader_id = ldr_leader_id ORDER BY ann_id')),
+  // the village's lost-and-found board: reports of households whose isibo is in the family's own village
+  // (village taken from the isibo, like getUmuganda), names only (was: every report, SELECT * incl. NID/phone)
+  getAnnouncements: async (leaderId) => orNull(await rows(
+    `SELECT ann_id, ann_title, ann_body, ann_pic, ann_created_date, ldr_firstname, ldr_lastname
+       FROM ums_announcement JOIN ums_leaders ON ann_leader_id = ldr_leader_id
+       JOIN ums_users ru ON ru.usr_id = ldr_used_id JOIN ums_isibo ri ON ri.isibo_code = ru.usr_isibo
+      WHERE ri.isibo_village_code = (SELECT i.isibo_village_code FROM ums_leaders l JOIN ums_users u ON u.usr_id = l.ldr_used_id
+                                       JOIN ums_isibo i ON i.isibo_code = u.usr_isibo WHERE l.ldr_leader_id = $1)
+      ORDER BY ann_id`, [leaderId])),
   saveAnnouncement: (leader_id, title, body, pic, regDate) => insert('ums_announcement', {
     ann_leader_id: leader_id, ann_title: title, ann_body: body, ann_pic: pic, ann_created_date: regDate }),
   saveTransaction: (trs_id, leader_id, title, months, amount, regDate) => insert('ums_transactions', {

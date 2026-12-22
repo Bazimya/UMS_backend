@@ -60,9 +60,11 @@ function scrub(v) {
   return v;
 }
 
+// t / sid / iat: activity time and session identity (server-side session checks); ref / id: payment in progress
+const INTERNAL_SESSION_KEYS = ['t', 'sid', 'iat', 'ref', 'id'];
 function publicSession(sess) {
   const out = {};
-  for (const [k, v] of Object.entries(sess || {})) if (k !== 't' && k !== 'ref' && k !== 'id') out[k] = v;
+  for (const [k, v] of Object.entries(sess || {})) if (!INTERNAL_SESSION_KEYS.includes(k)) out[k] = v;
   return out;
 }
 

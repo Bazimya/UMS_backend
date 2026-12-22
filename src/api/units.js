@@ -65,8 +65,9 @@ router.post('/me/password', h(async (req) => {
     throw bad('The current password is wrong', { current_password: 'wrong password' });
   }
   if (v.new_password === v.current_password) throw bad('Choose a new password', { new_password: 'same as the current password' });
-  await pool.query(`UPDATE ums_users SET usr_password = $2, usr_password_changed_at = now(), usr_failed_logins = 0, usr_locked_until = NULL
-     WHERE usr_id = $1`, [req.user.userId, hash(v.new_password)]);
+  const { usr_password_changed_at: at } = (await pool.query(`UPDATE ums_users SET usr_password = $2, usr_password_changed_at = now(), usr_failed_logins = 0,
+       usr_locked_until = NULL WHERE usr_id = $1 RETURNING usr_password_changed_at`, [req.user.userId, hash(v.new_password)])).rows[0];
+  req.session.iat = at.getTime();   // every other session of this account ends; the one that changed it stays
   await audit(req, 'password.change', 'user', req.user.userId);
   return { changed: true };
 }));

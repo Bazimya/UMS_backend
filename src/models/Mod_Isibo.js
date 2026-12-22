@@ -2,7 +2,6 @@
 // Port of application/models/Mod_Isibo.php
 const { rows, rowsOrFalse, insert, AGE_YEARS, AGE_MONTHS, AGE_DAYS } = require('../db');
 const { gmdate } = require('../lib/php');
-const { hash } = require('./passwords');
 
 const orNull = async (p) => { const r = await p; return r.length ? r : null; };
 // Jurisdiction (2026-12-22): lists are limited to households whose head's account belongs to the leader's isibo.
@@ -11,25 +10,10 @@ const IN_ISIBO = 'JOIN ums_users hh_u ON hh_u.usr_id = ldr_used_id AND hh_u.usr_
 const LEADER_COLS = 'ums_leaders.*';
 
 module.exports = {
-  async registerHeader(fn, ln, dob, id, sex, ubu, isano, insur, phone, houseNumber, uname, password, isibo, email = 'none') {
-    const userId = await insert('ums_users', {
-      usr_username: uname, usr_password: hash(password), usr_roles_id: 2, usr_isibo: isibo }, 'usr_id');
-    const leaderId = await insert('ums_leaders', {
-      ldr_firstname: fn, ldr_lastname: ln, ldr_phone: phone, ldr_email: email, ldr_gender: sex, ldr_dob: dob, ldr_nid: id,
-      ldr_profile: null, ldr_village_code: 2, ldr_insurance: insur, ldr_used_id: userId, ldr_category_code: ubu }, 'ldr_leader_id');
-    await insert('ums_members', {
-      mbr_firstname: fn, mbr_lastname: ln, mbr_phone: phone, mbr_email: email, mbr_gender: sex, mbr_dob: dob, mbr_nid: id,
-      mbr_relationship: 'head', mbr_leader_id: leaderId, mbr_insurance: insur });
-  },
   /** returns the new ums_ibikorwa_doc id (the original kept it in $this->DBNAME) */
   saveIgikorwa(name, vill, cont, desc, cat, owner) {
     return insert('ums_ibikorwa_doc', {
       ibi_name: name, ibi_village: vill, ibi_contact: cont, ibi_desc: desc, ibi_category: cat, ibi_owner: owner }, 'ibi_id');
-  },
-  registerMember(fname, lname, tel, nid, email, dob, isano, sex, id, ins) {
-    return insert('ums_members', {
-      mbr_firstname: fname, mbr_lastname: lname, mbr_phone: tel, mbr_nid: nid, mbr_email: email, mbr_dob: dob,
-      mbr_insurance: ins, mbr_relationship: isano, mbr_gender: sex, mbr_leader_id: id });
   },
   saveFile(id, pic) {
     return insert('ums_ibikorwa_doc_file', { ibi_file_igikorwa: id, ibi_file_image: pic });
@@ -82,6 +66,7 @@ module.exports = {
   selectIbyaranzwe: (id) => rowsOrFalse(
     `SELECT * FROM ums_amatangazo JOIN ums_admin ON ama_created_by = adm_id JOIN ums_isibo ON ama_isibo = isibo_code
       WHERE isibo_code = $1 AND ama_category = 'ayaleta' ORDER BY ama_id DESC`, [id]),
-  selectAmatangazo: () => rowsOrFalse(
-    'SELECT * FROM ums_announcement JOIN ums_leaders ON ann_leader_id = ldr_leader_id ORDER BY ann_id DESC'),
+  // reports (kuranga) of the households of this isibo only, without the reporters' personal data (was: all, SELECT *)
+  selectAmatangazo: (isibo) => rowsOrFalse(
+    `SELECT ann_id, ann_title, ann_body, ann_pic, ann_created_date, ldr_firstname, ldr_lastname FROM ums_announcement JOIN ums_leaders ON ann_leader_id = ldr_leader_id ${IN_ISIBO} ORDER BY ann_id DESC`, [isibo]),
 };

@@ -26,6 +26,9 @@ The migration is a faithful copy, so these behaviours were reproduced on purpose
 * Announcement with a PDF (`do_upload_ikira`, Umudugudu/Isibo/Akagari): `do_upload()` is called twice; the second call always fails, so the
   file is stored but nothing is saved and the page is blank. Without a file the announcement is saved.
 * `Umudugudu::ongeramo_umuryango` / `Isibo::ongeramo_umuryango` (add family): INSERTs omit NOT NULL columns (`usr_isibo`, `ldr_house`) → database error.
+  **Fixed in the integration audit:** the Isibo form now registers through the shared household service (village from the
+  isibo, house number kept, one transaction, clear duplicate messages). The Umudugudu form has no isibo field, so it now
+  sends the leader to UMS+ (`/app/households/new`) instead of failing.
 * `Umudugudu::insertAdmin`: `ums_admin.adm_id` has a foreign key to `ums_village.village_code`; a 3rd admin cannot be created.
 * `Umudugudu::add_akagoroba` writes a non-existent column `village_code`; `Umudugudu::do_upload` writes to a non-existent table `test`;
   `Umudugudu::read` calls a model method that does not exist; `Family::invoice` joins non-existent columns (`vlg_code`, …).

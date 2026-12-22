@@ -39,7 +39,7 @@ const normalizeCode = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g,
 const toId = (x) => (/^\d{1,9}$/.test(String(x)) ? Number(x) : 0);
 
 /** the principal of any user (same rules as at login): role, unit, household */
-const principalOf = (userId) => loadPrincipal({ session: { userid: userId } });
+const principalOf = (userId) => loadPrincipal({ session: { userid: userId } }, { internal: true });
 
 async function canIssue(issuer, target) {
   if (!target || issuer.userId === target.userId) return false;

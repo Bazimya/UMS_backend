@@ -116,6 +116,7 @@ async function startApp() {
       patch: (p, b, h) => req('PATCH', p, b, h),
       del: (p, h) => req('DELETE', p, undefined, h),
       form: (p, obj) => req('POST', p, new URLSearchParams(obj)),
+      cookie: () => cookie,   // the Cookie header this agent sends (to replay it elsewhere)
       async login(user) {
         return req('POST', '/api/page/Login', new URLSearchParams({ username: user, password: PASSWORDS[user] }));
       },

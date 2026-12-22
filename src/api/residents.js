@@ -6,15 +6,12 @@
  * - NIDs are masked for anyone who is not staff of that jurisdiction (privacy).
  */
 const express = require('express');
-const { hash } = require('../models/passwords');
-const { HOUSEHOLDS_IN_UNIT, canAccessHousehold, unitByLevelCode, isWithin } = require('../lib/auth');
-const { pool, tx, one } = require('./db');
-const { h, validate, forbidden, notFound, bad, conflict, audit } = require('./http');
+const { registerHousehold, addMember, nidConflict, REGISTRARS, NID, PHONE } = require('../services/households');
+const { HOUSEHOLDS_IN_UNIT, canAccessHousehold, isWithin } = require('../lib/auth');
+const { pool, one } = require('./db');
+const { h, validate, forbidden, notFound, bad, audit } = require('./http');
 
 const router = express.Router();
-const NID = { type: 'string', pattern: /^\d{16}$/, message: 'national ID must have 16 digits' };
-const PHONE = { type: 'string', max: 20, pattern: /^\+?\d{9,15}$/, message: 'invalid phone number' };
-const REGISTRARS = ['Isibo', 'Admin', 'SystemAdmin'];
 
 const mask = (nid) => (nid && /^\d{16}$/.test(nid) ? '************' + nid.slice(-4) : nid || null);
 function residentOut(r, fullNid) {
@@ -29,8 +26,6 @@ const RESIDENT_SELECT = `SELECT m.*, l.ldr_village_code, hu.usr_isibo, w.ubw_nam
   JOIN ums_leaders l ON l.ldr_leader_id = m.mbr_leader_id LEFT JOIN ums_users hu ON hu.usr_id = l.ldr_used_id
   LEFT JOIN ums_ubwishingizi w ON w.ubw_id = m.mbr_insurance`;
 
-/** turns the NID trigger's error into a 409 with the existing resident number */
-const nidConflict = (e) => (e.code === 'P0001' && /already registered/.test(e.message) ? conflict(e.message.replace(/^UMS:\s*/, '')) : e);
 
 /** reference lists for forms */
 router.get('/reference', h(async () => ({
@@ -98,61 +93,9 @@ router.get('/households/:id', h(async (req) => {
 }));
 
 /** register a household: family login + household (ums_leaders) + head resident, in the registrar's jurisdiction */
-router.post('/households', h(async (req) => {
-  if (!REGISTRARS.includes(req.user.role)) throw forbidden();
-  const v = validate(req.body, {
-    isibo_code: { type: 'int', required: true }, house: { type: 'string', required: true, max: 20 },
-    category_code: { type: 'int', required: true }, insurance_id: { type: 'int', required: true },
-    firstname: { type: 'string', required: true, max: 20 }, lastname: { type: 'string', required: true, max: 20 },
-    gender: { type: 'enum', required: true, values: ['male', 'female'] }, dob: { type: 'date', required: true },
-    nid: { ...NID, required: true }, phone: { ...PHONE, required: true }, email: { type: 'string', max: 50, default: '' },
-    username: { type: 'string', required: true, max: 100, pattern: /^[A-Za-z0-9._-]{3,}$/, message: 'letters, digits, . _ - (min 3)' },
-    password: { type: 'string', required: true, max: 100, pattern: /^.{8,}$/, message: 'at least 8 characters' } });
-  const isiboUnit = await unitByLevelCode('isibo', v.isibo_code);
-  if (!isiboUnit || !(await isWithin(isiboUnit, req.user.unitId))) throw forbidden('That isibo is outside your jurisdiction');
-  const isibo = await one(pool, 'SELECT isibo_village_code FROM ums_isibo WHERE isibo_code = $1', [v.isibo_code]);
-  if (!(await one(pool, 'SELECT 1 FROM ums_category WHERE cat_cotegory_code = $1', [v.category_code]))) throw bad('Unknown category', { category_code: 'unknown' });
-  if (!(await one(pool, 'SELECT 1 FROM ums_ubwishingizi WHERE ubw_id = $1', [v.insurance_id]))) throw bad('Unknown insurance', { insurance_id: 'unknown' });
-  if (await one(pool, 'SELECT 1 FROM ums_users WHERE usr_username = $1', [v.username])) throw conflict('That username is taken');
-  const headNid = await one(pool, `SELECT ldr_leader_id FROM ums_leaders WHERE ldr_nid COLLATE "C" = $1`, [v.nid]);
-  if (headNid) throw conflict(`This person already heads household ${headNid.ldr_leader_id}`);
-  try {
-    const out = await tx(async (c) => {
-      const role = await one(c, `SELECT roles_id FROM ums_roles WHERE roles_name = 'Family'`);
-      const userId = (await one(c, `INSERT INTO ums_users (usr_username, usr_password, usr_roles_id, usr_isibo, usr_password_changed_at)
-        VALUES ($1,$2,$3,$4, now()) RETURNING usr_id`, [v.username, hash(v.password), role.roles_id, v.isibo_code])).usr_id;
-      const leaderId = (await one(c, `INSERT INTO ums_leaders (ldr_firstname, ldr_lastname, ldr_phone, ldr_email, ldr_gender, ldr_dob, ldr_house,
-          ldr_nid, ldr_village_code, ldr_used_id, ldr_category_code, ldr_insurance)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING ldr_leader_id`,
-      [v.firstname, v.lastname, v.phone, v.email, v.gender, v.dob, v.house, v.nid, isibo.isibo_village_code, userId, v.category_code, v.insurance_id])).ldr_leader_id;
-      const head = await one(c, `INSERT INTO ums_members (mbr_firstname, mbr_lastname, mbr_phone, mbr_nid, mbr_email, mbr_dob, mbr_relationship,
-          mbr_gender, mbr_leader_id, mbr_insurance) VALUES ($1,$2,$3,$4,$5,$6,'head',$7,$8,$9) RETURNING mbr_resident_no`,
-      [v.firstname, v.lastname, v.phone, v.nid, v.email, v.dob, v.gender, leaderId, v.insurance_id]);
-      return { household_id: leaderId, head_resident_no: head.mbr_resident_no, user_id: userId };
-    });
-    await audit(req, 'household.create', 'household', out.household_id, { isibo: v.isibo_code, head: out.head_resident_no }, isiboUnit);
-    return out;
-  } catch (e) { throw nidConflict(e); }
-}));
+router.post('/households', h(async (req) => registerHousehold(req, req.user, req.body)));
 
-router.post('/households/:id/members', h(async (req) => {
-  if (!REGISTRARS.includes(req.user.role) || !(await canAccessHousehold(req.user, req.params.id))) throw forbidden();
-  const v = validate(req.body, {
-    firstname: { type: 'string', required: true, max: 30 }, lastname: { type: 'string', required: true, max: 50 },
-    gender: { type: 'enum', required: true, values: ['male', 'female'] }, dob: { type: 'date', required: true },
-    relationship: { type: 'string', required: true, max: 20 }, insurance_id: { type: 'int', required: true },
-    nid: NID, phone: { ...PHONE }, email: { type: 'string', max: 50 } });
-  if (v.relationship.toLowerCase() === 'head') throw bad('A household has one head', { relationship: 'head already exists' });
-  const age = (Date.now() - Date.parse(v.dob)) / (365.25 * 24 * 3600 * 1000);
-  if (age < 0) throw bad('Date of birth is in the future', { dob: 'in the future' });
-  try {
-    const r = await one(pool, `INSERT INTO ums_members (mbr_firstname, mbr_lastname, mbr_phone, mbr_nid, mbr_email, mbr_dob, mbr_relationship,
-        mbr_gender, mbr_leader_id, mbr_insurance) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING mbr_resident_no`,
-    [v.firstname, v.lastname, v.phone || '', v.nid || null, v.email || '', v.dob, v.relationship, v.gender, req.params.id, v.insurance_id]);
-    await audit(req, 'resident.create', 'resident', r.mbr_resident_no, { household: Number(req.params.id) });
-    return { resident_no: r.mbr_resident_no, household_id: Number(req.params.id), adult_without_nid: !v.nid && age >= 16 };
-  } catch (e) { throw nidConflict(e); }
-}));
+router.post('/households/:id/members', h(async (req) => addMember(req, req.user, req.params.id, req.body)));
 
 router.patch('/residents/:no', h(async (req) => {
   const cur = await one(pool, 'SELECT * FROM ums_members WHERE mbr_resident_no = $1', [req.params.no]);

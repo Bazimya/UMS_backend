@@ -51,13 +51,43 @@ async function isWithin(unitId, ancestorId) {
   return r.rowCount > 0;
 }
 
-/** Loads the logged-in principal, or null. Cached on req. */
-async function loadPrincipal(req) {
+/** CodeIgniter sess_expiration: a session unused for this long is refused (the cookie's own maxAge only tells the browser) */
+const IDLE_MS = 7200 * 1000;
+const tableExists = async (name) => (await pool.query('SELECT to_regclass($1) AS t', [name])).rows[0].t != null;
+
+/** Starts a session for a user who has just proved who they are. iat comes from the database clock, the same clock as
+ *  usr_password_changed_at, so a session started right after a password change is not mistaken for an older one. */
+function startSession(sess, iatDate) {
+  sess.sid = require('crypto').randomBytes(24).toString('hex');
+  sess.iat = new Date(iatDate).getTime();
+  sess.t = Date.now();
+}
+
+/** Logout: the cookie stays valid by signature, so its sid is recorded as revoked until it would have expired anyway. */
+async function revokeSession(sess) {
+  if (!sess || !sess.sid || !(await tableExists('ums_revoked_sessions'))) return;
+  await pool.query('DELETE FROM ums_revoked_sessions WHERE expires_at < now()');
+  await pool.query(`INSERT INTO ums_revoked_sessions (sid, user_id, expires_at) VALUES ($1, $2, now() + make_interval(secs => $3))
+    ON CONFLICT (sid) DO NOTHING`, [sess.sid, sess.userid || null, IDLE_MS / 1000]);
+}
+
+/** Whether a session cookie may still be used: not idle too long, not logged out, not older than the last password change. */
+async function sessionUsable(sess, passwordChangedAt) {
+  if (!sess.t || Date.now() - Number(sess.t) > IDLE_MS) return false;
+  if (passwordChangedAt && !(Number(sess.iat) >= new Date(passwordChangedAt).getTime())) return false;
+  if (sess.sid && await tableExists('ums_revoked_sessions')
+      && (await pool.query('SELECT 1 FROM ums_revoked_sessions WHERE sid = $1', [sess.sid])).rowCount) return false;
+  return true;
+}
+
+/** Loads the logged-in principal, or null. Cached on req.
+ *  opts.internal: req is not a browser request but a lookup of another user's principal (no session checks). */
+async function loadPrincipal(req, opts = {}) {
   if (req._principal !== undefined) return req._principal;
   const uid = req.session && req.session.userid;
   if (uid == null || uid === '') { req._principal = null; return null; }
   const r = await pool.query(`
-    SELECT u.usr_id, u.usr_username, u.usr_isibo, u.usr_status, r.roles_name,
+    SELECT u.usr_id, u.usr_username, u.usr_isibo, u.usr_status, u.usr_password_changed_at, r.roles_name,
            a.adm_id, a.adm_village_code, l.ldr_leader_id, l.ldr_village_code
       FROM ums_users u JOIN ums_roles r ON r.roles_id = u.usr_roles_id
       LEFT JOIN ums_admin a ON a.adm_user_id = u.usr_id
@@ -65,6 +95,10 @@ async function loadPrincipal(req) {
      WHERE u.usr_id = $1 LIMIT 1`, [uid]);
   const row = r.rows[0];
   if (!row || row.usr_status !== 'active') { req._principal = null; return null; }
+  if (!opts.internal) {
+    if (!(await sessionUsable(req.session, row.usr_password_changed_at))) { req._principal = null; return null; }
+    req.session.t = Date.now();   // activity, for the idle limit (the legacy page route did this already)
+  }
   const role = row.roles_name;
   const level = ROLE_LEVEL[role] || 'village';
   let unitId = null;
@@ -138,5 +172,5 @@ async function audit(req, action, entity, entityId, details, unitId) {
   } catch (e) { console.error('audit failed', e.message); }
 }
 
-module.exports = { ROLE_LEVEL, STAFF, HOME, HOUSEHOLDS_IN_UNIT, loadPrincipal, isWithin, ancestorAt, unitByLevelCode, householdUnit,
+module.exports = { ROLE_LEVEL, STAFF, HOME, HOUSEHOLDS_IN_UNIT, loadPrincipal, startSession, revokeSession, sessionUsable, IDLE_MS, isWithin, ancestorAt, unitByLevelCode, householdUnit,
   canAccessHousehold, audit };

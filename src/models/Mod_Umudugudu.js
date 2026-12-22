@@ -37,8 +37,9 @@ module.exports = {
   selectIbyaranzwe: (id) => rowsOrFalse(
     `SELECT * FROM ums_amatangazo JOIN ums_admin ON ama_created_by = adm_id JOIN ums_isibo ON ama_isibo = isibo_code
       WHERE isibo_code = $1 AND ama_category = 'ayaleta' ORDER BY ama_id DESC`, [id]),
-  selectAmatangazo: () => rowsOrFalse(
-    'SELECT * FROM ums_announcement JOIN ums_leaders ON ann_leader_id = ldr_leader_id ORDER BY ann_id DESC'),
+  // reports (kuranga) of the households of this village only, without the reporters' personal data (was: all, SELECT *)
+  selectAmatangazo: (village) => rowsOrFalse(
+    'SELECT ann_id, ann_title, ann_body, ann_pic, ann_created_date, ldr_firstname, ldr_lastname FROM ums_announcement JOIN ums_leaders ON ann_leader_id = ldr_leader_id WHERE ldr_village_code = $1 ORDER BY ann_id DESC', [village]),
   selectAdmin: (village_id) => rowsOrFalse(
     `SELECT * FROM ums_admin JOIN ums_users ON adm_user_id = usr_id JOIN ums_isibo ON usr_isibo = isibo_code
        JOIN ums_roles ON usr_roles_id = roles_id WHERE adm_village_code = $1 ORDER BY adm_id`, [village_id]),
@@ -75,17 +76,13 @@ module.exports = {
     await pool.query('UPDATE ums_users SET usr_isibo=$1 WHERE usr_id=$2', [isibo, user]);
   },
   // The PHP original had its WHERE clause commented out (changed every user's password and reset every usr_isibo to 1).
-  // Fixed: only the given user's password changes. Returns true when that user exists.
+  // Fixed: only the given user's password changes. Returns the change time (sessions issued before it end), or null
+  // when that user does not exist.
   async updatePassword(userId, password) {
     if (userId == null || userId === '') throw new Error('updatePassword: no user id');
-    const r = await pool.query('UPDATE ums_users SET usr_password=$1 WHERE usr_id=$2', [hash(password), userId]);
-    return r.rowCount === 1;
-  },
-  async registerHeader(fn, ln, dob, id, sex, ubu, isano, insur, phone, houseNumber, uname, password, email = 'none') {
-    const userId = await insert('ums_users', { usr_username: uname, usr_password: hash(password), usr_roles_id: 2 }, 'usr_id');
-    await insert('ums_leaders', {
-      ldr_firstname: fn, ldr_lastname: ln, ldr_phone: phone, ldr_email: email, ldr_gender: sex, ldr_dob: dob, ldr_nid: id,
-      ldr_profile: null, ldr_village_code: 2, ldr_used_id: userId, ldr_category_code: ubu });
+    const r = await pool.query('UPDATE ums_users SET usr_password=$1, usr_password_changed_at = now() WHERE usr_id=$2 RETURNING usr_password_changed_at',
+      [hash(password), userId]);
+    return r.rowCount === 1 ? r.rows[0].usr_password_changed_at : null;
   },
   selectCategory: () => rowsOrFalse('SELECT * FROM ums_category ORDER BY cat_cotegory_code'),
   selectInsurance: () => rowsOrFalse('SELECT * FROM ums_ubwishingizi ORDER BY ubw_id'),

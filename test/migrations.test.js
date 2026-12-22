@@ -152,7 +152,20 @@ test('005 on a representative dataset: every legacy row unchanged, quirks kept a
 test('006 rollback refuses once password reset records exist', async () => {
   await resetDb();
   await query(`INSERT INTO ums_password_resets (user_id) SELECT usr_id FROM ums_users WHERE usr_username = 'family'`);
+  await downTo('006_password_resets.sql');                                 // later migrations hold nothing yet
   await assert.rejects(migrate.down({ ...quiet, confirm: true }), /failed and was undone/);
   assert.equal((await query('SELECT max(name) m FROM ums_schema_migrations'))[0].m, '006_password_resets.sql');
   assert.equal((await query('SELECT count(*)::int n FROM ums_password_resets'))[0].n, 1);
+});
+
+test('007 adds only the revocation table and rolls back cleanly', async () => {
+  await resetDb();
+  assert.equal((await query('SELECT max(name) m FROM ums_schema_migrations'))[0].m, '007_session_revocation.sql');
+  await query(`INSERT INTO ums_revoked_sessions (sid, expires_at) VALUES ('x', now())`);
+  const users = (await query('SELECT count(*)::int n FROM ums_users'))[0].n;
+  await migrate.down({ ...quiet, confirm: true });
+  assert.equal((await query(`SELECT to_regclass('ums_revoked_sessions') t`))[0].t, null);
+  assert.equal((await query('SELECT count(*)::int n FROM ums_users'))[0].n, users);
+  await migrate.up(quiet);
+  assert.equal((await query('SELECT max(name) m FROM ums_schema_migrations'))[0].m, '007_session_revocation.sql');
 });

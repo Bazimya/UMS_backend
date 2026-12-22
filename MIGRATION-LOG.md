@@ -155,3 +155,23 @@ dev database (26 checks), 005 on a representative dataset (4 cells, 24 villages,
   Sector or District official over the household; for leaders the leadership line strictly above (OD-03 aware).
   Never one's own account. Everything audited; the code is never stored or logged in clear.
 - Applied to the dev database `ums`. Tests: 68 backend; browser: 12 reset-flow + 19 regression checks.
+
+## Phase 6 - frontend/backend integration audit (paccy, with narada's frontend merged; uncommitted)
+Every legacy page was requested as its owning role (369 pages), every page was scanned for another village's data, the
+Isibo and Family pages were rendered and their forms were submitted in a browser. Defects found and fixed:
+1. Isibo "add family" always failed (village hard-coded to 2, house number dropped by a field-name mismatch
+   `houseNummber`, not transactional so a failed attempt left a login account behind). It now uses the same
+   `src/services/households.js` as `POST /api/v1/households`. The Umudugudu form (no isibo field) points to UMS+.
+2. Isibo "add member" could not be submitted without NID, phone and email (`required` in the page): children have none.
+   Frontend override `views-manual/isibo/kureba_umuryango.jsx`; the backend stores a missing NID as NULL.
+3. Report (kuranga) pages showed every report in the system, with the reporter's NID, phone and email in the page data
+   (isibo/amatangazo, umudugudu/amatangazo, akagari/amatangazo, family/ibyaranzwe). Now scoped to the isibo / village /
+   cell / the family's village, and only the displayed columns are read.
+4. Logout and password changes did not end sessions: a copy of the cookie kept working. Migration
+   `007_session_revocation` (+ down): logged-out session ids are refused; sessions issued before
+   `usr_password_changed_at` are refused (the session that changed the password stays); sessions idle for over 2 hours
+   are refused server-side (CodeIgniter `sess_expiration`). The session id is not sent to the page.
+5. `isibo/read` of a missing notice was a server error; now a message.
+Tests: 79 backend (logout-replay and report-scoping tests shown to fail without their fix); browser: Isibo/Family forms
+21/22 (the remaining check is "my issues", a static page in the original), 19 UMS+ checks, 12 reset-flow checks.
+Migration 007 is NOT yet applied to the dev database `ums`.
