@@ -8,20 +8,36 @@ const pages = require('./routes/pages');
 
 const app = express();
 app.disable('x-powered-by');
+const PROD = process.env.NODE_ENV === 'production';
+if (PROD && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32)) {
+  throw new Error('SESSION_SECRET must be set to a long random value in production');
+}
+if (PROD) app.set('trust proxy', 1);
+
+// baseline security headers (no extra dependency)
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'same-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' });
+  if (PROD) res.set('Strict-Transport-Security', 'max-age=31536000');
+  next();
+});
 
 // CodeIgniter config: sess_cookie_name = ci_session, sess_expiration = 7200
 app.use(cookieSession({
-  name: 'ci_session', keys: [process.env.SESSION_SECRET || 'change-me'], maxAge: 7200 * 1000, httpOnly: true, sameSite: 'lax' }));
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+  name: 'ci_session', keys: [process.env.SESSION_SECRET || 'change-me'], maxAge: 7200 * 1000, httpOnly: true, sameSite: 'lax',
+  secure: PROD }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(express.json({ limit: '1mb' }));
 
+app.use('/api/v1', require('./api'));
 app.use('/api', pages);
 
 // Isibo::read($id) printed the PDF of an announcement (view isibo/soma): headers + readfile()
 app.get(/^\/isibo\/read\/([^/]+)\/?$/i, async (req, res, next) => {
   try {
-    const uid = req.session && req.session.userid;
-    if (uid === undefined || uid === null || uid === '') return res.redirect('/Login');
+    // same session checks as every other page (an active account; not logged out, idle or superseded by a password change)
+    if (!(await require('./lib/auth').loadPrincipal(req))) return res.redirect('/Login');
     const row = (await require('./models/Mod_Isibo').soma(decodeURIComponent(req.params[0])) || [])[0];
     if (!row) throw new Error('Trying to get property \'ama_file\' of non-object');
     const file = path.join(require('./lib/upload').PUBLIC_DIR, row.ama_file);
@@ -48,7 +64,9 @@ app.use('/api', (req, res) => res.status(404).json({ error: '404 Page Not Found'
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).json({ error: err.message, dbError: Boolean(err.code && /^[0-9A-Z]{5}$/.test(err.code)) });
+  const dbError = Boolean(err.code && /^[0-9A-Z]{5}$/.test(err.code));
+  // production: never leak SQL or stack details to the browser
+  res.status(500).json({ error: PROD ? 'Internal error' : err.message, dbError });
 });
 
 module.exports = app;

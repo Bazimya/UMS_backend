@@ -7,9 +7,12 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "migrate": "node scripts/migrate.js",
+    "migrate": "node scripts/migrate.js up",
     "legacy:import": "node scripts/legacy-mysql/import-data-from-mysql.js",
-    "legacy:verify": "node scripts/legacy-mysql/verify-import.js"
+    "legacy:verify": "node scripts/legacy-mysql/verify-import.js",
+    "migrate:status": "node scripts/migrate.js status",
+    "migrate:down": "node scripts/migrate.js down",
+    "test": "node --test --test-concurrency=1 test/"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
