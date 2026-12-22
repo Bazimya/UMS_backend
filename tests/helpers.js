@@ -6,11 +6,14 @@
  */
 const path = require('path');
 const crypto = require('crypto');
+const fs = require('fs');
+const os = require('os');
 const { execFileSync } = require('child_process');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 const { Client } = require('pg');
 
 const ROOT = path.join(__dirname, '..');
+process.env.BALLOT_KEY_BITS = process.env.BALLOT_KEY_BITS || '2048';   // faster test keys; production default is 3072
 const PASSWORD = 'Test-passw0rd-1';
 
 async function setupDb() {
@@ -20,6 +23,9 @@ async function setupDb() {
   await admin.query(`CREATE SCHEMA ${schema}`);
   const opts = `-c search_path=${schema},public`;
   process.env.PGOPTIONS = opts;
+  // uploaded test files go to a private temp directory, never into the project
+  const uploads = fs.mkdtempSync(path.join(os.tmpdir(), 'ums-test-uploads-'));
+  process.env.UPLOAD_PRIVATE_DIR = uploads;
   try {
     execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'migrate.js')], { env: process.env, stdio: 'pipe' });
   } catch (e) {
@@ -36,6 +42,7 @@ async function setupDb() {
     async teardown() {
       await db.pool.end();
       if (!/^ums_test_[a-f0-9]{10}$/.test(schema)) throw new Error('unexpected schema name');
+      if (path.dirname(uploads) === os.tmpdir() && path.basename(uploads).startsWith('ums-test-uploads-')) fs.rmSync(uploads, { recursive: true, force: true });
       await admin.query(`DROP SCHEMA ${schema} CASCADE`);
       await admin.end();
     } };
@@ -59,6 +66,21 @@ class Api {
     let json;
     try { json = JSON.parse(text); } catch (_) { json = undefined; }
     return { status: res.status, body: json, text };
+  }
+  /** multipart upload: fields = { name: value }, file = { buffer, name, type } */
+  async upload(url, fields, file) {
+    const form = new FormData();
+    for (const [k, v] of Object.entries(fields)) form.append(k, String(v));
+    if (file) form.append('file', new Blob([file.buffer], { type: file.type }), file.name);
+    const res = await fetch(this.base + url, { method: 'POST', headers: { cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ') }, body: form });
+    const text = await res.text();
+    let json; try { json = JSON.parse(text); } catch (_) { /* not json */ }
+    return { status: res.status, body: json, text };
+  }
+  /** raw GET returning bytes (downloads) */
+  async download(url) {
+    const res = await fetch(this.base + url, { headers: { cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ') } });
+    return { status: res.status, headers: res.headers, buffer: Buffer.from(await res.arrayBuffer()) };
   }
   get(url) { return this.call('GET', url); }
   post(url, body = {}) { return this.call('POST', url, body); }
@@ -161,3 +183,29 @@ async function mkStaff(srv, by, responsibilities = []) {
   return { client: c, username: u.username, id: r.body.data.user_id };
 }
 module.exports.mkStaff = mkStaff;
+
+
+let nidCounter = 1000;
+/** A unique, well-formed 16-digit National ID. */
+const nid = () => String(1199000000000000 + (nidCounter += 1));
+const adultBody = (over = {}) => ({ first_name: 'Alice', last_name: `Resident${nidCounter}`, gender: 'FEMALE', date_of_birth: '1985-04-12', national_id: nid(), phone: '0788000111', ...over });
+
+/** Isibo Leader registers a Household Head; returns ids and the activation code. */
+async function registerHead(client, over = {}) {
+  const r = await client.post('/api/households', adultBody(over));
+  assertOk(r, 201);
+  return { householdId: r.body.data.household_id, residentId: r.body.data.resident_id, code: r.body.data.activation.code, nid: over.national_id || null, body: r };
+}
+/** Activates an account from its code and returns a logged-in client. */
+async function activate(srv, code, body, over = {}) {
+  const c = srv.newClient();
+  const username = over.username || uniq('res');
+  const r = await c.post('/api/auth/activate', { code, national_id: body.national_id, date_of_birth: body.date_of_birth, username, password: PASSWORD, ...over });
+  assertOk(r, 201);
+  assertOk(await c.login(username), 200);
+  return { client: c, username, userId: r.body.data.user_id };
+}
+module.exports.nid = nid;
+module.exports.adultBody = adultBody;
+module.exports.registerHead = registerHead;
+module.exports.activate = activate;

@@ -9,7 +9,7 @@ const { withTransaction } = require('../../lib/tx');
 const svc = require('../../services/admin/approvalService');
 
 const router = express.Router();
-router.use(requireAny(P.APPROVAL_READ, P.LEADER_SUSPENSION_REQUEST, P.LEADER_SUSPENSION_DECIDE, P.LEADER_SUSPENSION_DECIDE_SENIOR));
+router.use(requireAny(P.APPROVAL_READ, P.LEADER_SUSPENSION_REQUEST, P.LEADER_SUSPENSION_DECIDE, P.LEADER_SUSPENSION_DECIDE_SENIOR, P.ELECTION_SUSPENSION_REQUEST, P.ELECTION_SUSPENSION_DECIDE));
 
 router.get('/', asyncHandler(async (req, res) => {
   const f = validate(req.query, {

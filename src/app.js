@@ -6,15 +6,24 @@ const express = require('express');
 const cookieSession = require('cookie-session');
 const pages = require('./routes/pages');
 const adminApi = require('./routes/admin');
+const communityApi = require('./routes/community');
+
+// A missing or placeholder session secret lets anyone forge session cookies: refuse to start in production without a real one.
+if (process.env.NODE_ENV === 'production' && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'change-me' || process.env.SESSION_SECRET.length < 32)) {
+  throw new Error('SESSION_SECRET must be set to a random string of at least 32 characters when NODE_ENV=production');
+}
 
 const app = express();
 app.disable('x-powered-by');
+if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
 
 // CodeIgniter config: sess_cookie_name = ci_session, sess_expiration = 7200
 app.use(cookieSession({
-  name: 'ci_session', keys: [process.env.SESSION_SECRET || 'change-me'], maxAge: 7200 * 1000, httpOnly: true, sameSite: 'lax' }));
+  name: 'ci_session', keys: [process.env.SESSION_SECRET || 'change-me'], maxAge: 7200 * 1000, httpOnly: true, sameSite: 'lax',
+  secure: process.env.COOKIE_SECURE === 'true' }));           // set COOKIE_SECURE=true when the site is served over HTTPS
 // Admin API (roles/permissions): has its own strict JSON parsing and error format; other /api paths fall through
 app.use('/api', adminApi);
+app.use('/api', communityApi);
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 

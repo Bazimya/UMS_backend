@@ -1,374 +1,453 @@
-# TASK: Implement the UMS Admin Backend
+# UMS — Complete Backend Development According to the Official System Documentation
 
-You are acting as a senior backend engineer and software architect. Your task is to implement the **Admin backend module** for the UMS (Community and Household Management System).
+You are working on the backend of the **UMS (Community & Household Management System)**.
 
-We are currently developing the UMS backend. The frontend is not part of this task.
+There is a separate team developing the frontend. They are using the same official UMS system documentation.
 
-## 1. Technology stack
+Your responsibility is to build and complete the backend so that the frontend team has all the necessary APIs, business logic, database structures, permissions and workflows to implement the complete system.
 
-The confirmed technologies are:
+**Do not focus on frontend development. Your primary responsibility is the backend.**
 
-- Backend: Node.js
-- Database: PostgreSQL
-- Frontend: React.js (not part of this implementation task)
+## 1. Source of truth
 
-Before making changes, inspect the existing backend carefully. Identify its framework, folder structure, database access layer or ORM, authentication system, authorization middleware, validation approach, error handling, and existing database conventions.
+Use the existing official UMS documentation as the primary specification.
 
-**Important:** Follow the architecture already established in the repository. Do not introduce a second framework, ORM, authentication system, or unnecessary dependencies.
+The documentation defines:
+- System purpose and architecture.
+- Role hierarchy and responsibilities.
+- Household and resident management.
+- Akagali and Isibo administration.
+- Community activities and contributions.
+- Visitors and infrastructure.
+- Relocation workflows.
+- Elections and the Checking Team.
+- Security, privacy and authorization requirements.
 
-## 2. Implementation objective
+Do not limit implementation to the features already visible in the Admin frontend.
 
-Build a secure and maintainable Admin backend that allows authorized administrators to manage UMS administration, administrative staff, community leaders, approval workflows, and system oversight.
+The frontend is only one client of the system. Backend functionality must support the complete documented system, including features that the frontend team has not implemented yet.
 
-The implementation must also establish a flexible role and permission foundation that will support the future Akagali Leader and Isibo Leader backend modules.
+If an important requirement is unclear, identify it and report it rather than silently inventing a business rule.
 
-Do not implement the entire UMS system in this task. Focus on the Admin backend and the shared authorization foundations it needs.
+## 2. Inspect the existing backend first
 
-## 3. UMS roles and hierarchy
+Current backend technology:
+- Node.js
+- Express 5
+- PostgreSQL
+- Plain `pg`
+- cookie-session
+- bcrypt
 
-The system has the following roles:
+Inspect the existing implementation, including:
+- Database schema and migrations.
+- Existing models and query functions.
+- Routes and controllers.
+- Authentication.
+- Authorization and permissions.
+- Admin foundation.
+- Existing tests.
+- Legacy UMS functionality.
 
-1. Admin
-2. Akagali Leader
-3. Isibo Leader
-4. Household Head
-5. Checking Team Staff (under the Admin department)
+The Admin backend foundation has already been implemented.
 
-### Admin
-Admin manages the platform and administrative accounts, oversees sensitive operations, and makes authorized administrative decisions.
+The latest reported test results are:
+- Backend: 59 tests passed.
+- Frontend: 11 tests passed.
+- Admin browser checks: 46 passed.
 
-### Akagali Leader
-The Akagali Leader supervises all Isibo units and Isibo Leaders within their Akagali.
+The existing database has already received migration `002_admin_foundation.sql`, and the first Senior Admin account exists.
 
-An Akagali Leader can perform some of the same operations as an Isibo Leader, but within the wider Akagali jurisdiction. They also have additional supervisory responsibilities.
+Preserve working functionality and existing records.
 
-### Isibo Leader
-The Isibo Leader manages and oversees residents, households, and community activities within their Isibo.
+Do not unnecessarily rebuild existing modules.
 
-### Household Head
-Manages their own household/resident account and household members.
+## 3. Perform a complete backend requirements audit
 
-### Checking Team Staff
-Checking Team Staff are administrative staff with assigned responsibilities such as:
+Before implementing new functionality, compare the official documentation against the existing backend.
+
+Create a requirements matrix showing:
+
+| Module | Required backend functionality | Existing status | Missing work |
+|---|---|---|---|
+| Authentication | Login, logout, sessions, password management | Verify | Identify gaps |
+| Admin | Platform administration | Verify | Identify gaps |
+| Akagali | Akagali-level operations | Verify | Identify gaps |
+| Isibo | Isibo-level operations | Verify | Identify gaps |
+| Household | Household and member management | Verify | Identify gaps |
+| Visitors | Visitor registration and history | Verify | Identify gaps |
+| Umuganda | Community activities and records | Verify | Identify gaps |
+| Announcements | Notices and community posts | Verify | Identify gaps |
+| Contributions | Contribution records and payments | Verify | Identify gaps |
+| Infrastructure | Community infrastructure records | Verify | Identify gaps |
+| Relocations | Resident relocation workflow | Verify | Identify gaps |
+| Elections | Complete election workflow | Verify | Identify gaps |
+| Checking Team | Specialized election responsibilities | Verify | Identify gaps |
+| Incidents | Reporting and investigations | Verify | Identify gaps |
+| Reports | Authorized reporting and statistics | Verify | Identify gaps |
+| Audit | Sensitive action history | Verify | Identify gaps |
+
+This is an audit, not permission to rebuild everything. Reuse working implementations.
+
+## 4. Implement the complete backend functionality
+
+### A. Authentication and account management
+
+Implement and verify:
+- Secure login and logout.
+- Session management and expiration.
+- Password changes and recovery where specified.
+- Account activation and suspension.
+- Role and permission retrieval.
+- Secure account creation and invitation/activation workflows.
+- Appropriate authentication for every user category.
+
+The Household Head must create their own password. Leaders must never know residents' passwords.
+
+Ensure the existing legacy authentication is considered when integrating new account types. Do not unnecessarily break existing login functionality.
+
+### B. Admin and leadership hierarchy
+
+Implement all documented operations for:
+- Senior Admin.
+- Admin.
+- Akagali Leader.
+- Isibo Leader.
+
+Support:
+- Leader account creation.
+- Account updates.
+- Activation and deactivation.
+- Suspension and reactivation requests.
+- Approval workflows.
+- Account history.
+- Jurisdiction assignment.
+- Appropriate reporting and oversight.
+
+Enforce the hierarchy and jurisdiction from authenticated database records.
+
+Akagali Leaders must be able to perform the documented Isibo-level operations across their own Akagali, not merely view Isibo information.
+
+Isibo Leaders must remain restricted to their own Isibo.
+
+Do not trust jurisdiction IDs submitted by the frontend.
+
+### C. Household and resident management
+
+Implement:
+- Household registration.
+- Household Head registration.
+- Household member registration.
+- Resident profiles.
+- Resident search.
+- Resident verification status.
+- Household membership management.
+- Appropriate duplicate detection.
+- Authorized resident and household statistics.
+- Account activation invitations.
+
+Support the documented registration options:
+1. Isibo Leader registers a Household Head, who then adds household members.
+2. Isibo Leader registers individual residents directly.
+
+Respect the documented distinction between adults with National IDs, adults without IDs and children.
+
+Do not expose sensitive identity information unnecessarily.
+
+Leaders must not freely edit household personal information. They can view information within their jurisdiction and request corrections from the Household Head.
+
+### D. Visitors
+
+Implement:
+- Visitor registration.
+- Visitor identity and contact details.
+- Origin information.
+- Arrival records.
+- Present/departed status.
+- Departure updates.
+- Visitor history.
+- Authorized visitor statistics.
+
+### E. Umuganda and community activities
+
+Implement the documented functionality for:
+- Activity/project registration.
+- Dates and descriptions.
+- Achievements.
+- Participants.
+- Costs and financial records where applicable.
+- Photos or supporting attachments.
+- Activity history.
+- Authorized reporting.
+
+### F. Announcements and community posts
+
+Support:
+- Government/community announcements.
+- Authorized announcement creation and management.
+- Looking-for posts.
+- Found-item posts.
+- Replies and conversations.
+- Appropriate visibility and jurisdiction restrictions.
+
+### G. Contributions and payments
+
+Support the documented contribution categories:
+- Umusanzu.
+- Umutekano.
+- Igiceri.
+- Ejoheza.
+
+Implement:
+- Contribution records.
+- Payment history.
+- Amounts due.
+- Payment periods.
+- Outstanding balances.
+- Transaction references.
+- Payment status.
+- Authorized financial reports.
+
+Do not invent a payment provider or integrate an unapproved provider. Keep payment integration extensible until the provider is selected.
+
+Ensure transactions are traceable and prevent duplicate payment processing.
+
+### H. Infrastructure
+
+Implement:
+- Infrastructure records.
+- Infrastructure categories.
+- Location and jurisdiction.
+- Creation and updates by authorized leaders.
+- Infrastructure history.
+- Community infrastructure listings.
+
+For example, an Isibo Leader must be able to register a newly opened shop, which then appears in the relevant infrastructure information.
+
+### I. Relocation workflow
+
+Implement the documented resident relocation process:
+
+1. Resident submits a relocation request.
+2. Current Isibo Leader reviews the request and supporting information.
+3. Current Isibo Leader approves closure of the old Isibo registration.
+4. New Isibo Leader registers the resident in the new Isibo.
+5. Target completion period is 24 hours.
+6. If delayed, the new Isibo Leader must provide an explanation.
+
+Preserve historical registration information.
+
+Do not delete the resident's account or erase previous jurisdiction history.
+
+### J. Elections
+
+Implement the complete documented election backend.
+
+Include:
+- Election creation and configuration.
+- Election jurisdiction.
+- Candidate applications.
+- Candidate verification.
+- Candidate approval and rejection.
+- Voter eligibility handling.
+- Voting sessions.
+- One vote per eligible person per election.
+- Ballot secrecy.
+- Vote integrity.
+- Election monitoring.
+- Incident reporting.
+- Election review.
+- Result calculation.
+- Result approval.
+- Election invalidation.
+
+Important requirements:
+- A candidate must be verified and approved before publication.
+- A voter must not vote twice in the same election.
+- Voter identity must remain separate from ballot selection.
+- Admins and Checking Team staff must not see individual vote choices.
+- Election results must not be published before the required review and approval.
+- Original election records must be preserved if an election is invalidated.
+
+Do not treat National ID possession alone as proof of eligibility. Election-specific criteria must be configurable and enforced according to approved rules.
+
+### K. Checking Team
+
+Implement the specialized Checking Team responsibilities:
 
 - Candidate verification.
 - Voter-account auditing.
 - Vote auditing.
 - Election monitoring.
-- Incident reporting and investigation.
+- Incident reporting.
+- Investigation.
+- Evidence recording.
+- Findings and escalation.
 
-Do not give every staff member unrestricted Admin permissions.
+Support different staff responsibilities and a supervisor.
 
-## 4. Admin backend modules
+Staff must not automatically receive unrestricted Admin permissions.
 
-### A. Admin account and authentication management
+Senior Admin retains the documented final decision authority for restricted election and incident decisions.
 
-Implement the necessary backend functionality for:
-
-- Admin authentication using the existing authentication architecture.
-- Retrieving the authenticated Admin's profile.
-- Updating permitted Admin profile information.
-- Managing Admin account status.
-- Enforcing role-based permissions.
-- Protecting administrative endpoints from unauthorized access.
-
-Do not expose passwords, password hashes, authentication secrets, or sensitive account information through API responses.
-
-### B. Leader account management
-
-Admin must be able to manage Isibo Leader and Akagali Leader accounts.
-
-Implement functionality to:
-
-- Create an Isibo Leader account.
-- Create an Akagali Leader account.
-- View leader details.
-- List leaders with pagination and appropriate filters.
-- Update permitted leader account information.
-- Activate or deactivate leader accounts through controlled procedures.
-- Suspend leader accounts through an approval workflow.
-- View the status and history of leader accounts.
-
-Every sensitive action must have a recorded reason.
-
-Do not allow arbitrary deletion of historical records.
-
-### C. Administrative approval workflows
-
-Sensitive administrative actions must have controlled approval procedures.
-
-For example:
-
-**Suspending an Isibo Leader:**
-
-1. Admin submits a suspension request.
-2. Admin provides a reason and supporting evidence where applicable.
-3. The relevant Akagali Leader receives the request.
-4. The Akagali Leader reviews and approves or rejects it.
-5. The system records the decision and responsible person.
-6. The leader's account status changes according to the approved decision.
-
-Do not assume that every administrative action needs the same approval process.
-
-Create a reusable approval structure that can support other sensitive administrative operations in the future.
-
-Do not allow an unauthorized user to approve their own request where separation of duties is required.
-
-### D. Checking Team management
-
-Admin must be able to manage the Checking Team.
+### L. Incidents and investigations
 
 Implement:
-
-- Create checking-team staff accounts.
-- View staff members.
-- Update staff information.
-- Activate and deactivate staff accounts.
-- Assign responsibilities.
-- Assign a Checking Team Supervisor.
-- Manage permissions according to assigned responsibilities.
-- View staff activity and investigation records.
-
-The responsibilities should be configurable rather than hardcoded into one unrestricted staff role.
-
-Examples of permissions:
-
-- CANDIDATE_VERIFICATION
-- VOTER_AUDIT
-- VOTE_AUDIT
-- ELECTION_MONITORING
-- INCIDENT_REPORTING
-- INCIDENT_REVIEW
-
-The supervisor coordinates the team and escalates serious incidents to Senior Admin.
-
-### E. Election administration foundation
-
-UMS will initially support community-level elections.
-
-Admin will eventually need to:
-
-- Create elections.
-- Define election opening and closing dates.
-- Define eligibility criteria.
-- Receive candidate applications.
-- Review candidate verification reports.
-- Approve or reject candidates.
-- Publish approved candidates.
-- Monitor election status.
-- Review election reports.
-- Approve results for official publication.
-- Invalidate an election when the results cannot be trusted.
-
-For this task, implement the Admin-side election management foundations and any required database structures or APIs that fit naturally into the existing backend.
-
-Do not invent complex election rules that have not yet been specified.
-
-Important election security requirements:
-
-- A person can vote only once in a particular election.
-- Ballot selections must remain secret.
-- Voter identity and ballot selection must not be exposed together through ordinary administrative APIs.
-- Staff should be able to audit election integrity without discovering an individual's candidate selection.
-- Original election records must remain preserved if an election is invalidated.
-
-### F. Incident and investigation management
-
-The Checking Team must be able to report suspicious activities and election-related problems.
-
-Implement a suitable structure for:
-
-- Creating incident reports.
-- Recording incident categories.
-- Recording descriptions and evidence references.
-- Assigning reports to authorized reviewers.
-- Updating investigation status.
-- Recording investigation findings.
-- Escalating incidents to the supervisor or Senior Admin.
-- Recording final decisions and corrective actions.
-
-Possible statuses:
-
-- REPORTED
-- UNDER_REVIEW
-- INVESTIGATING
-- ESCALATED
-- RESOLVED
-- CLOSED
-
-Do not allow staff to make final decisions reserved for Senior Admin.
-
-### G. Admin dashboard and reporting
-
-Provide backend endpoints for a simple Admin dashboard.
-
-Where supported by existing database information, include:
-
-- Total Isibo Leaders.
-- Total Akagali Leaders.
-- Active and suspended leader accounts.
-- Total Checking Team staff.
-- Pending approval requests.
-- Open incident reports.
-- Total Isibo units.
-- Total Akagali units.
-- Election activity and current election statuses.
-
-Do not fabricate statistics or return misleading placeholder values.
-
-Use efficient database queries and avoid unnecessary heavy operations.
-
-### H. Audit logs
-
-Create or reuse a reliable audit logging mechanism.
-
-Record sensitive operations, including:
-
-- Leader account creation and updates.
-- Account suspension and activation.
-- Approval requests and decisions.
-- Checking Team permission changes.
-- Election creation and configuration changes.
-- Election suspension or invalidation.
-- Incident investigation decisions.
-
-Each audit record should capture relevant information such as:
-
-- Actor.
-- Action.
-- Affected record.
-- Timestamp.
-- Reason where applicable.
-- Previous and new values where appropriate.
-- Relevant approval or incident reference.
-
-Audit records must be protected from ordinary modification or deletion.
-
-Do not log passwords, authentication tokens, or unnecessary sensitive personal information.
-
-## 5. Shared authorization architecture for Isibo and Akagali
-
-This is an important architectural requirement.
-
-Do not build permissions in a way that assumes all leaders have the same access.
-
-The Isibo Leader operates within one Isibo.
-
-The Akagali Leader operates across all Isibo units within their Akagali and can perform selected Isibo-level operations within that wider jurisdiction.
-
-Design authorization so that:
-
-- Shared capabilities can be reused.
-- Permissions are checked against the user's administrative jurisdiction.
-- An Isibo Leader cannot access another Isibo's protected records.
-- An Akagali Leader can access records across their own Akagali.
-- An Akagali Leader can perform explicitly authorized Isibo-level operations within their Akagali.
-- Admin has platform-wide administrative access according to assigned permissions.
-- Household personal information remains protected.
-- Leaders cannot freely modify household personal information.
-
-Avoid hardcoding jurisdiction IDs or trusting IDs supplied by the frontend without checking the authenticated user's permissions.
-
-The future Isibo and Akagali modules must be able to reuse this authorization foundation.
-
-## 6. Database and API implementation
-
-Inspect the existing database schema before creating tables.
-
-Reuse existing models and tables where appropriate.
-
-If new tables or columns are required:
-
-- Create proper database migrations using the existing migration system.
-- Add appropriate foreign keys and indexes.
-- Define suitable constraints.
-- Preserve existing records.
-- Avoid destructive migrations.
-- Ensure migrations can be safely applied in the established deployment workflow.
-
-Follow existing API conventions for:
-
-- Route organization.
-- Controllers.
-- Services.
-- Models.
-- Validation.
-- Error handling.
-- Authentication and authorization.
-
-Use transactions for operations that modify multiple related records.
-
-Implement pagination for potentially large administrative lists.
-
-Validate all request inputs on the backend.
-
-## 7. Security requirements
-
-- Enforce authentication and authorization on every protected endpoint.
-- Prevent privilege escalation.
-- Validate jurisdiction and ownership on the server.
-- Protect sensitive personal information.
-- Avoid insecure direct object references.
-- Prevent unauthorized approval decisions.
-- Prevent staff from performing actions outside their assigned responsibilities.
-- Keep audit history reliable.
-- Do not expose internal errors or secrets in API responses.
-
-## 8. Implementation rules
-
-Work directly within the existing backend repository.
-
-Follow these rules:
-
-1. Inspect the project before changing anything.
-2. Reuse the existing architecture.
-3. Implement the Admin backend in organized, maintainable modules.
-4. Make only changes required for this task.
-5. Do not rebuild existing working functionality.
-6. Do not modify the React frontend.
-7. Do not replace PostgreSQL or the existing database architecture.
-8. Do not delete or reset existing data.
-9. Do not execute production migrations or restart production services.
-10. Do not add unnecessary dependencies.
-11. Do not create duplicate models, routes, or permission systems.
-12. Do not silently skip failed tests or migrations.
-13. Do not invent existing business rules where requirements remain unspecified.
-
-If an important architectural or business-rule ambiguity prevents safe implementation, explain it clearly before making a risky assumption.
-
-## 9. Testing
-
-Add or update tests using the testing framework already present in the repository.
-
-Test at least:
-
-- Admin authentication and authorization.
-- Leader account creation and management.
-- Approval workflow.
-- Checking Team permissions.
-- Jurisdiction-based access restrictions.
-- Unauthorized access attempts.
-- Audit log creation.
-- Election administration permissions.
-- Input validation and error handling.
-
-Do not run destructive tests against production data.
-
-## 10. Final delivery report
-
-After implementation, provide a concise report containing:
-
-1. Existing backend architecture discovered.
-2. Admin modules implemented.
-3. New or updated database tables and migrations.
-4. API endpoints created or updated.
-5. Permission and authorization structure.
-6. Tests executed and their results.
-7. Any unresolved issues or requirements.
-8. Exact commands needed to apply migrations and test locally or in a safe environment.
-
-Do not claim that something works unless it has actually been implemented and tested.
-
-The objective is a clean, secure, maintainable Admin backend that can serve as the foundation for the rest of UMS.
-
-**Prioritize correct functionality, data safety, clear permissions, and minimal unnecessary changes.**
+- Incident submission.
+- Incident categorization.
+- Evidence attachments.
+- Assignment.
+- Investigation progress.
+- Findings.
+- Escalation.
+- Final decisions.
+- Complete incident history.
+
+Every sensitive decision must be traceable.
+
+### M. Reports and audit logs
+
+Provide the necessary authorized backend endpoints for:
+- Platform statistics.
+- Akagali statistics.
+- Isibo statistics.
+- Household and resident statistics.
+- Contribution reports.
+- Community activity reports.
+- Leadership reports.
+- Checking Team reports.
+- Election reports.
+- Incident reports.
+- Administrative audit logs.
+
+Support filtering and pagination where appropriate.
+
+Audit records must be protected against unauthorized modification or deletion.
+
+## 5. Backend API completeness
+
+For every documented module, implement the necessary REST API endpoints.
+
+Do not create endpoints merely to make the frontend work around missing functionality.
+
+The APIs must support the actual documented business operations.
+
+For every endpoint:
+- Validate input.
+- Enforce authentication.
+- Enforce role permissions.
+- Enforce jurisdiction restrictions.
+- Return consistent response structures.
+- Handle errors properly.
+- Prevent unauthorized data disclosure.
+- Support pagination and filtering for large collections where appropriate.
+- Record sensitive operations in the audit log.
+
+The two previously identified gaps—Akagali/Isibo unit listings and resident search—should be included in the wider backend implementation, not treated as the only remaining backend work.
+
+## 6. Database and architecture
+
+Use PostgreSQL and the existing backend architecture.
+
+Requirements:
+- Additive, reversible migrations where practical.
+- Appropriate primary and foreign keys.
+- Database constraints.
+- Indexes for frequently queried data.
+- Transactions for multi-step operations.
+- Data integrity and historical records.
+- Avoid unnecessary duplication.
+- Preserve existing UMS data.
+
+Do not truncate or replace existing user records.
+
+Do not run destructive migrations against the real database.
+
+Do not run the legacy import script against a database already in use.
+
+## 7. Security and authorization
+
+Security is a core requirement.
+
+Implement:
+- Role-based access control.
+- Jurisdiction-aware authorization.
+- Separation of duties.
+- Sensitive-action audit trails.
+- Input validation.
+- Secure session handling.
+- Password hashing.
+- Protection against privilege escalation.
+- Protection against cross-jurisdiction data access.
+- Appropriate protection of National IDs and personal information.
+- Secure file upload validation where applicable.
+
+The backend must be the final authority for every permission.
+
+Never rely on frontend visibility restrictions as security.
+
+## 8. Testing
+
+Add meaningful backend tests for all implemented modules.
+
+Test:
+- Normal successful operations.
+- Invalid input.
+- Missing authentication.
+- Unauthorized roles.
+- Cross-Isibo access.
+- Cross-Akagali access.
+- Privilege escalation attempts.
+- Duplicate operations.
+- Invalid workflow transitions.
+- Sensitive data exposure.
+- Historical record preservation.
+- Audit logging.
+- Database transaction failures where relevant.
+
+Preserve the existing 59 passing backend tests.
+
+Run the complete backend test suite after implementation.
+
+Use isolated test schemas and ensure they are cleaned up safely.
+
+## 9. Strict development boundaries
+
+This is a backend assignment.
+
+**Do not:**
+- Build or redesign React pages.
+- Modify frontend components.
+- Modify frontend routing.
+- Modify frontend styling.
+- Implement frontend workarounds.
+- Modify unrelated frontend files.
+- Deploy to the VPS.
+- Modify production data.
+- Reset the existing database.
+- Introduce unnecessary packages.
+- Change established business rules without approval.
+
+You may inspect frontend API usage to understand integration requirements, but do not take over the frontend team's work.
+
+## 10. Final report
+
+When finished, provide:
+
+1. Complete list of backend modules audited.
+2. Complete list of backend endpoints implemented.
+3. Existing endpoints reused.
+4. Missing documentation requirements identified.
+5. Database migrations and tables added or modified.
+6. Authorization rules implemented.
+7. Security improvements.
+8. Tests added and results.
+9. Complete backend test results.
+10. Features still incomplete.
+11. Decisions requiring my confirmation.
+
+Separate completed functionality from proposed functionality.
+
+**Final objective:** Build a complete, secure and reliable UMS backend that implements the official system documentation and provides the frontend team with all necessary APIs. Do not stop after making the Admin dashboard work. The entire UMS system must be supported by the backend.
+
+Work incrementally, preserve working functionality, and report important architectural decisions before making changes that could affect existing data or business rules.

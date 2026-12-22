@@ -11,6 +11,7 @@ const { authenticate, loadActor, SESSION_KEY } = require('../../lib/authz');
 const { AppError, asyncHandler, validate, v, forbidden } = require('../../lib/http');
 const { withTransaction } = require('../../lib/tx');
 const accounts = require('../../services/admin/accountService');
+const residents = require('../../services/community/residentService');
 
 const router = express.Router();
 const DUMMY_HASH = '$2b$10$CwTycUXWue0Thq9StjUM0uJ8.4wI9qVd9B4mY5cX4k0ZyZkq1Xo9G';   // equalises timing for unknown users
@@ -28,6 +29,24 @@ router.post('/login', asyncHandler(async (req, res) => {
   req.session[SESSION_KEY] = actor.userId;
   await audit.record(pool, { actor, ip: req.ip, action: 'LOGIN_SUCCEEDED', entityType: 'ACCOUNT', entityId: actor.userId });
   res.json({ data: actor.describe() });
+}));
+
+// Public: a resident turns the one-time activation code into an account and chooses their own password.
+router.post('/activate', asyncHandler(async (req, res) => {
+  const input = validate(req.body, {
+    code: v.str({ min: 8, max: 20 }), national_id: accounts.rules.nationalId,
+    date_of_birth: v.str({ min: 10, max: 10, pattern: /^\d{4}-\d{2}-\d{2}$/, patternMessage: 'must be YYYY-MM-DD' }),
+    username: accounts.rules.username, password: accounts.rules.password });
+  if (throttle.isBlocked(req.ip, 'activation')) throw new AppError(429, 'TOO_MANY_ATTEMPTS', 'Too many failed attempts. Try again later.');
+  try {
+    const out = await withTransaction((tx) => residents.activate(tx, { ip: req.ip }, input));
+    if (!out.ok) throw new AppError(400, 'INVALID_ACTIVATION', 'The activation details are not valid or have expired');
+    throttle.succeed(req.ip, 'activation');
+    res.status(201).json({ data: { user_id: out.user_id, username: out.username } });
+  } catch (e) {
+    if (e instanceof AppError && e.code === 'INVALID_ACTIVATION') throttle.fail(req.ip, 'activation');
+    throw e;
+  }
 }));
 
 router.post('/logout', (req, res) => {

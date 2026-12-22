@@ -44,6 +44,42 @@ const P = Object.freeze({
   DASHBOARD_READ: 'dashboard.read',
   ISIBO_READ: 'isibo.read',
   HOUSEHOLD_READ: 'household.read',
+  UNIT_READ: 'unit.read',
+  RESIDENT_READ: 'resident.read',
+  RESIDENT_SEARCH: 'resident.search',
+  RESIDENT_REGISTER: 'resident.register',
+  RESIDENT_VERIFY: 'resident.verify',
+  RESIDENT_REMOVE: 'resident.remove',
+  RESIDENT_INVITE: 'resident.invite',
+  RESIDENT_ACCOUNT_MANAGE: 'resident.account.manage',
+  CORRECTION_REQUEST: 'correction.request',
+  HOUSEHOLD_MANAGE: 'household.manage',
+  RELOCATION_REQUEST: 'relocation.request',
+  RELOCATION_REVIEW: 'relocation.review',
+  RELOCATION_REGISTER: 'relocation.register',
+  RELOCATION_READ: 'relocation.read',
+  SETTINGS_READ: 'settings.read',
+  SETTINGS_MANAGE: 'settings.manage',
+  VISITOR_READ: 'visitor.read',
+  COMMUNITY_READ: 'community.read',
+  ACTIVITY_READ: 'activity.read',
+  ACTIVITY_MANAGE: 'activity.manage',
+  INFRASTRUCTURE_READ: 'infrastructure.read',
+  INFRASTRUCTURE_MANAGE: 'infrastructure.manage',
+  ANNOUNCEMENT_MANAGE: 'announcement.manage',
+  POST_READ: 'post.read',
+  POST_CREATE: 'post.create',
+  CONTRIBUTION_READ: 'contribution.read',
+  CONTRIBUTION_PAY: 'contribution.pay',
+  CONTRIBUTION_RATE_MANAGE: 'contribution.rate.manage',
+  PAYMENT_CONFIRM: 'payment.confirm',
+  CONTRIBUTION_REPORT: 'contribution.report',
+  ELECTION_VOTE: 'election.vote',
+  ELECTION_APPLY: 'election.apply',
+  ELECTION_RESULTS_PUBLISH: 'election.results.publish',
+  ELECTION_SUSPENSION_REQUEST: 'election.suspension.request',
+  ELECTION_SUSPENSION_DECIDE: 'election.suspension.decide',
+  REPORT_COMMUNITY: 'report.community',
 });
 
 const ROLES = Object.freeze({
@@ -53,9 +89,11 @@ const ROLES = Object.freeze({
   ISIBO_LEADER: 'ISIBO_LEADER',
   CHECKING_STAFF: 'CHECKING_STAFF',
   CHECKING_SUPERVISOR: 'CHECKING_SUPERVISOR',
+  HOUSEHOLD_HEAD: 'HOUSEHOLD_HEAD',
+  RESIDENT: 'RESIDENT',
 });
 
-const SCOPE = Object.freeze({ PLATFORM: 'PLATFORM', AKAGALI: 'AKAGALI', ISIBO: 'ISIBO' });
+const SCOPE = Object.freeze({ PLATFORM: 'PLATFORM', AKAGALI: 'AKAGALI', ISIBO: 'ISIBO', HOUSEHOLD: 'HOUSEHOLD' });
 
 /** The only permissions that can be handed to individual Checking Team members (configurable responsibilities). */
 const RESPONSIBILITIES = Object.freeze([
@@ -63,6 +101,7 @@ const RESPONSIBILITIES = Object.freeze([
 
 /** Name of the legacy ums_roles row (login role) kept for each account type. Authorization never reads it. */
 const LEGACY_LOGIN_ROLE = Object.freeze({
-  SENIOR_ADMIN: 'PlatformAdmin', ADMIN: 'PlatformAdmin', AKAGALI_LEADER: 'Akagari', ISIBO_LEADER: 'Isibo', CHECKING_STAFF: 'CheckingTeam' });
+  SENIOR_ADMIN: 'PlatformAdmin', ADMIN: 'PlatformAdmin', AKAGALI_LEADER: 'Akagari', ISIBO_LEADER: 'Isibo', CHECKING_STAFF: 'CheckingTeam',
+  HOUSEHOLD_HEAD: 'Family', RESIDENT: 'Family' });
 
 module.exports = { P, ROLES, SCOPE, RESPONSIBILITIES, LEGACY_LOGIN_ROLE };

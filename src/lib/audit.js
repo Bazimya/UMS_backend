@@ -2,7 +2,7 @@
 // Audit logging. Records are written INSIDE the caller's transaction (so a change and its audit record commit or
 // fail together). The table is append-only (database trigger), see migrations/002_admin_foundation.sql.
 
-const SENSITIVE_KEY = /pass(word)?|hash|secret|token|authorization|cookie/i;
+const SENSITIVE_KEY = /pass(word)?|hash|secret|token|authorization|cookie|private.?key|ciphertext/i;
 
 /** Deep copy without any secret-looking key; keeps audit rows free of passwords and tokens. */
 function redact(value, depth = 0) {

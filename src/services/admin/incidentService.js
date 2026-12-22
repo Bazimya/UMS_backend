@@ -161,4 +161,13 @@ async function decide(tx, ctx, id, { status, decision, corrective_actions }) {
   return get(ctx.actor, id, tx);
 }
 
+// Evidence files: the reporter, the assigned reviewer and case managers may add them while the incident is open; everyone who can see the incident may read them.
+require('../community/attachmentService').register('INCIDENT', {
+  async access(db, actor, id, write) {
+    const r = (await db.query('SELECT * FROM ums_incidents WHERE inc_id = $1', [id])).rows[0];
+    if (!r || !canSee(actor, r)) return false;
+    if (!write) return true;
+    return isOpen(r) && (r.inc_reported_by === actor.userId || isAssignedReviewer(actor, r) || actor.hasAny(P.INCIDENT_ASSIGN, P.INCIDENT_DECIDE));
+  } });
+
 module.exports = { categories, create, list, get, assign, changeStatus, addFinding, escalate, decide };

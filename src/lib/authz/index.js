@@ -19,7 +19,8 @@ const { SCOPE } = require('./permissions');
 const { unauthorized, forbidden } = require('../http');
 
 class Actor {
-  constructor({ userId, username, profile, roles, grants }) {
+  constructor({ userId, username, profile, roles, grants, home = null }) {
+    this.home = home;                   // { isibo, akagali } of a resident's household, else null
     this.userId = userId;
     this.username = username;
     this.profile = profile;
@@ -30,17 +31,26 @@ class Actor {
   has(perm) { return this.grants.has(perm); }
   hasAny(...perms) { return perms.some((p) => this.grants.has(p)); }
   hasRole(roleCode) { return this.roles.some((r) => r.roleCode === roleCode); }
-  /** jurisdiction: { scopeType: 'PLATFORM' } | { scopeType: 'AKAGALI', scopeId } | { scopeType: 'ISIBO', scopeId, akagaliId } */
+  /**
+   * jurisdiction: { scopeType: 'PLATFORM' } | { scopeType: 'AKAGALI', scopeId } | { scopeType: 'ISIBO', scopeId, akagaliId, householdId? }
+   * A HOUSEHOLD grant (a resident's own household) covers only resources carrying that householdId.
+   */
   covers(perm, jurisdiction) {
     return this.grantsFor(perm).some((g) => {
       if (g.scopeType === SCOPE.PLATFORM) return true;
       if (jurisdiction.scopeType === SCOPE.PLATFORM) return false;
+      if (g.scopeType === SCOPE.HOUSEHOLD) return jurisdiction.householdId !== undefined && jurisdiction.householdId === g.scopeId;
       if (g.scopeType === SCOPE.AKAGALI) {
         return (jurisdiction.scopeType === SCOPE.AKAGALI && jurisdiction.scopeId === g.scopeId) ||
           (jurisdiction.scopeType === SCOPE.ISIBO && jurisdiction.akagaliId === g.scopeId);
       }
       return g.scopeType === SCOPE.ISIBO && jurisdiction.scopeType === SCOPE.ISIBO && jurisdiction.scopeId === g.scopeId;
     });
+  }
+  /** The household this account belongs to (HOUSEHOLD grants), or null. */
+  get householdId() {
+    const r = this.roles.find((x) => x.scopeType === SCOPE.HOUSEHOLD);
+    return r ? r.scopeId : null;
   }
   /** Public, secret-free description (used by GET /api/auth/me). */
   describe() {
@@ -73,8 +83,16 @@ async function loadActor(userId, db = pool) {
     if (!grants.has(g.perm_code)) grants.set(g.perm_code, []);
     grants.get(g.perm_code).push({ scopeType: g.scope_type, scopeId: g.scope_id });
   }
+  const hhRole = roleRows.find((r) => r.ur_scope_type === SCOPE.HOUSEHOLD);
+  let home = null;
+  if (hhRole) {
+    const h = (await db.query(
+      `SELECT hh.hh_isibo_code, v.cell_code FROM ums_households hh JOIN ums_isibo i ON i.isibo_code = hh.hh_isibo_code
+         JOIN ums_village v ON v.village_code = i.isibo_village_code WHERE hh.hh_id = $1`, [hhRole.ur_scope_id])).rows[0];
+    if (h) home = { isibo: h.hh_isibo_code, akagali: h.cell_code };
+  }
   return new Actor({
-    userId, username: prof.usr_username, profile: prof, grants,
+    userId, username: prof.usr_username, profile: prof, grants, home,
     roles: roleRows.map((r) => ({ roleCode: r.ur_role_code, scopeType: r.ur_scope_type, scopeId: r.ur_scope_id })) });
 }
 
@@ -89,6 +107,45 @@ async function isiboJurisdiction(isiboCode, db = pool) {
 async function akagaliJurisdiction(cellCode, db = pool) {
   const r = (await db.query('SELECT c_cell_code, c_cell_name FROM ums_cell WHERE c_cell_code = $1', [cellCode])).rows[0];
   return r ? { scopeType: SCOPE.AKAGALI, scopeId: r.c_cell_code, name: r.c_cell_name } : null;
+}
+
+/**
+ * Row scope for content every resident of a unit may read (activities, infrastructure, posts): the leaders' grants of `perm`
+ * OR (residents holding community.read) the rows of their own Isibo - or, with level 'akagali', of their own Akagali.
+ */
+function communityScopeSql(actor, perm, cols, params, level = 'isibo') {
+  const parts = [rowScopeSql(actor, perm, cols, params)];
+  if (actor.home && actor.hasAny('community.read')) {
+    const col = level === 'akagali' ? cols.cell : cols.isibo;
+    params.push(level === 'akagali' ? actor.home.akagali : actor.home.isibo);
+    parts.push(`${col} = $${params.length}`);
+  }
+  return `(${parts.join(' OR ')})`;
+}
+
+/** Jurisdiction of a household (its current Isibo and Akagali), or null if it does not exist. */
+async function householdJurisdiction(householdId, db = pool) {
+  const r = (await db.query(
+    `SELECT h.hh_id, h.hh_isibo_code, v.cell_code FROM ums_households h JOIN ums_isibo i ON i.isibo_code = h.hh_isibo_code
+       JOIN ums_village v ON v.village_code = i.isibo_village_code WHERE h.hh_id = $1`, [householdId])).rows[0];
+  return r ? { scopeType: SCOPE.ISIBO, scopeId: r.hh_isibo_code, akagaliId: r.cell_code, householdId: r.hh_id } : null;
+}
+
+/**
+ * Same rule as covers() for list queries over rows that carry an Isibo, its Akagali and/or a household:
+ *   cols = { isibo: 'h.hh_isibo_code', cell: 'v.cell_code', household: 'h.hh_id' }   (household optional)
+ */
+function rowScopeSql(actor, perm, cols, params) {
+  const grants = actor.grantsFor(perm);
+  if (!grants.length) return 'FALSE';
+  if (grants.some((g) => g.scopeType === SCOPE.PLATFORM)) return 'TRUE';
+  const ids = (t) => [...new Set(grants.filter((g) => g.scopeType === t).map((g) => g.scopeId))];
+  const parts = [];
+  const add = (col, list) => { if (list.length && col) { params.push(list); parts.push(`${col} = ANY($${params.length}::int[])`); } };
+  add(cols.cell, ids(SCOPE.AKAGALI));
+  add(cols.isibo, ids(SCOPE.ISIBO));
+  add(cols.household, ids(SCOPE.HOUSEHOLD));
+  return parts.length ? `(${parts.join(' OR ')})` : 'FALSE';
 }
 
 /**
@@ -136,4 +193,4 @@ const requireAny = (...perms) => (req, res, next) => {
   return req.actor.hasAny(...perms) ? next() : next(forbidden());
 };
 
-module.exports = { Actor, loadActor, isiboJurisdiction, akagaliJurisdiction, scopeSql, authenticate, requireAny, SESSION_KEY };
+module.exports = { Actor, loadActor, isiboJurisdiction, akagaliJurisdiction, householdJurisdiction, rowScopeSql, communityScopeSql, scopeSql, authenticate, requireAny, SESSION_KEY };

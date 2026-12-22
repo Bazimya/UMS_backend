@@ -21,4 +21,4 @@ function fail(ip, username) {
 }
 const succeed = (ip, username) => hits.delete(key(ip, username));
 
-module.exports = { isBlocked, fail, succeed };
+module.exports = { isBlocked, fail, succeed, resetForTests: () => hits.clear() };

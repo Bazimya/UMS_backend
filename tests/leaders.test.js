@@ -35,7 +35,8 @@ test('create Isibo Leader and Akagali Leader accounts: jurisdiction is set serve
   const c = srv.newClient();
   const me = await c.login(u.username);
   assert.equal(me.status, 200);
-  assert.deepEqual(me.body.data.permissions, ['household.read', 'isibo.read']);
+  for (const p of ['household.read', 'isibo.read', 'resident.register', 'resident.read']) assert.ok(me.body.data.permissions.includes(p), p);
+  for (const p of ['leader.create', 'election.create', 'audit.read', 'staff.manage', 'admin.account.manage', 'leader.suspension.request']) assert.ok(!me.body.data.permissions.includes(p), `must not hold ${p}`);
   assert.equal(me.body.data.roles[0].scope_id, w.geo.isiboA2);
 });
 

@@ -19,6 +19,7 @@ const { P, ROLES, SCOPE } = require('../../lib/authz/permissions');
 const { scopeSql, isiboJurisdiction } = require('../../lib/authz');
 const { conflict, forbidden, notFound, pageResult } = require('../../lib/http');
 const accounts = require('./accountService');
+const elections = require('./electionService');
 
 /* ------------------------------------------------------------------ request types */
 async function leaderTarget(tx, userId) {
@@ -66,7 +67,21 @@ const leaderType = (expectFrom, to, auditAction) => ({
   },
 });
 
+/** Emergency temporary suspension of an election, requested by the Checking Team Supervisor and decided by Admin / Senior Admin. */
+const electionSuspension = {
+  subjectType: 'ELECTION',
+  requestPermission: P.ELECTION_SUSPENSION_REQUEST,
+  async prepare(tx, ctx, subjectId) {
+    const el = (await tx.query('SELECT el_status FROM ums_elections WHERE el_id = $1 FOR UPDATE', [subjectId])).rows[0];
+    if (!el) throw notFound('Election not found');
+    if (!['SCHEDULED', 'OPEN'].includes(el.el_status)) throw conflict(`Only a scheduled or open election can be suspended (it is ${el.el_status})`);
+    return { approver: { permission: P.ELECTION_SUSPENSION_DECIDE, scopeType: SCOPE.PLATFORM, scopeId: null }, jurisdiction: { scopeType: SCOPE.PLATFORM }, payload: { status_before: el.el_status, requested_status: 'SUSPENDED' } };
+  },
+  async apply(tx, ctx, request) { await elections.transition(tx, ctx, request.apr_subject_id, 'suspend', request.apr_decision_reason); },
+};
+
 const TYPES = {
+  ELECTION_SUSPENSION: electionSuspension,
   LEADER_SUSPENSION: leaderType(['ACTIVE', 'INACTIVE'], 'SUSPENDED', 'ACCOUNT_SUSPENDED'),
   LEADER_REACTIVATION: leaderType(['SUSPENDED'], 'ACTIVE', 'ACCOUNT_REACTIVATED'),
 };
@@ -82,11 +97,12 @@ const shape = (r) => ({
   decided_at: r.apr_decided_at, decision_reason: r.apr_decision_reason, created_at: r.apr_created_at });
 
 const SELECT = `
-  SELECT r.*, trim(sp.ap_first_name || ' ' || sp.ap_last_name) AS subject_name,
+  SELECT r.*, COALESCE(trim(sp.ap_first_name || ' ' || sp.ap_last_name), se.el_title) AS subject_name,
          trim(rp.ap_first_name || ' ' || rp.ap_last_name) AS requester_name,
          trim(dp.ap_first_name || ' ' || dp.ap_last_name) AS decider_name
     FROM ums_approval_requests r
     LEFT JOIN ums_account_profiles sp ON r.apr_subject_type = 'ACCOUNT' AND sp.ap_user_id = r.apr_subject_id
+    LEFT JOIN ums_elections se ON r.apr_subject_type = 'ELECTION' AND se.el_id = r.apr_subject_id
     LEFT JOIN ums_account_profiles rp ON rp.ap_user_id = r.apr_requested_by
     LEFT JOIN ums_account_profiles dp ON dp.ap_user_id = r.apr_decided_by`;
 
@@ -147,7 +163,7 @@ async function list(actor, { status, type, mine }, page) {
   const params = [actor.userId];
   const visible = ['r.apr_requested_by = $1',
     scopeSql(actor, P.APPROVAL_READ, { typeCol: 'r.apr_approver_scope_type', idCol: 'r.apr_approver_scope_id' }, params)];
-  for (const perm of [P.LEADER_SUSPENSION_DECIDE, P.LEADER_SUSPENSION_DECIDE_SENIOR]) {
+  for (const perm of [P.LEADER_SUSPENSION_DECIDE, P.LEADER_SUSPENSION_DECIDE_SENIOR, P.ELECTION_SUSPENSION_DECIDE]) {
     params.push(perm);
     const at = params.length;
     visible.push(`(r.apr_approver_permission = $${at} AND ${scopeSql(actor, perm, { typeCol: 'r.apr_approver_scope_type', idCol: 'r.apr_approver_scope_id' }, params)})`);

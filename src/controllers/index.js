@@ -30,6 +30,9 @@ const login = {
     if (uname != null && uname !== '' && pass != null && pass !== '') {
       const row = await LoginModel.validateLogin(uname, pass);
       if (row) {
+        // accounts of the role/permission system have no legacy profile row: sign them in through the new session instead of crashing (null -> legacy flow unchanged)
+        const modern = await require('../lib/unifiedLogin').handleNewStyleLogin(row.usr_id, c);
+        if (modern) return modern;
         if (row.roles_name === 'Family') {
           const leader = await LoginModel.selectLeaderByUserId(row.usr_id);
           c.setUserdata({
@@ -52,6 +55,7 @@ const login = {
 const logout = {
   async index(c) {
     if (c.userdata('userid') != null && c.userdata('userid') !== '') c.unsetUserdata('userid');
+    c.unsetUserdata('auth_user');                // also ends a session started for a role/permission account
     return { redirect: LOGIN };
   },
 };

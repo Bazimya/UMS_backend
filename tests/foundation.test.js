@@ -23,7 +23,9 @@ test('the migration runner is idempotent and records applied files', async () =>
   const out = execFileSync(process.execPath, ['scripts/migrate.js'], { cwd: require('path').join(__dirname, '..'), env: process.env }).toString();
   assert.match(out, /up to date/);
   const files = (await env.db.pool.query('SELECT filename FROM ums_schema_migrations ORDER BY filename')).rows.map((r) => r.filename);
-  assert.deepEqual(files, ['001_schema.sql', '002_admin_foundation.sql']);
+  const onDisk = require('fs').readdirSync(require('path').join(__dirname, '..', 'migrations')).filter((f) => /^\d+.*\.sql$/.test(f)).sort();
+  assert.deepEqual(files, onDisk, 'every migration file is applied and recorded');
+  assert.ok(files.length >= 6);
 });
 
 test('jurisdiction rules: Isibo grant covers only its Isibo, Akagali grant covers its Akagali and the Isibo units inside it', () => {
