@@ -130,3 +130,13 @@ Tests: 51 (adds `test/villages.test.js` and the 005 migration test).
   (`password.change`, `password.change_failed`). Session stays open. Works for every role, including SystemAdmin.
 - Frontend: `/app/password` page, linked from the top bar (rw/en). Browser-checked: 9/9.
 - Tests: 52.
+
+## Phase 4c - Village module verification pass (uncommitted)
+Defects found and fixed: (1) a change request could be applied twice by concurrent approvals -> the request row is
+locked and re-checked inside the applying transaction; (2) concurrent creates/renames could duplicate a village name in a
+cell -> village structure changes are serialized (advisory lock); (3) reject/cancel races -> conditional update;
+(4) non-integer ids (`1.5`) caused 500 -> strict id parsing in the village API, and invalid-number database errors map
+to 400 across `/api/v1`; (5) denied statistics/report/history reads were not audited; (6) the Leaders page still showed
+verify/appoint to village leaders while OD-03 is off -> `/me.can_lead` from the same server rule drives the page.
+Tests: 60 backend (both race tests shown to fail without their fix), 19 browser checks, realistic run on a copy of the
+dev database (26 checks), 005 on a representative dataset (4 cells, 24 villages, 97 isibos, 192 households).

@@ -275,8 +275,112 @@ test('OD-03 switch: platform admin only, audited, enables the village leader lin
   const appoint = () => ak.post('/api/v1/leadership/appointments', { unit_id: newVillage, position: 'Admin', firstname: 'Vera',
     lastname: 'Village', nid: '1199380012345660', phone: '0788333444', username: 'vera', password: 'vera-pass-1' }, H);
   assert.equal((await appoint()).status, 403);
+  const canLead = async (u) => (await (await as(u)).get('/api/v1/me')).json.data.can_lead;
+  assert.deepEqual([await canLead('admin'), await canLead('akagari'), await canLead('isibo'), await canLead('platform')], [false, true, false, true]);
   assert.equal((await p.put('/api/v1/settings/od03.village_leader_enabled', { value: true, reason: 'Owner decision OD-03 (test)' }, H)).status, 200);
   assert.equal((await appoint()).status, 201);
+  assert.equal(await canLead('admin'), true);   // the switch applies at once, without a new login
   assert.ok((await query(`SELECT 1 FROM ums_audit_log WHERE action = 'setting.change'`)).length);
   await p.put('/api/v1/settings/od03.village_leader_enabled', { value: false, reason: 'back to default' }, H);
+});
+
+/* ------------------------------------------------------------------ hardening: concurrency, tampering, exposure */
+test('a request cannot be applied twice, even by two platform admins at the same moment', async () => {
+  const ak = await as('akagari');
+  const r = await ak.post('/api/v1/village-requests', { type: 'create_village', payload: { name: 'Village Race', cell_id: await unit('cell', 1010101) },
+    reason: 'Race test' }, H);
+  assert.equal(r.status, 201, JSON.stringify(r.json));
+  const id = r.json.data.request_id;
+  const admins = [await as('platform'), await as('platform2')];
+  // hold the request row so both approvals are in flight at the same time, then let them go
+  const { Client } = require('pg'); const holder = new Client(); await holder.connect();
+  await holder.query('BEGIN'); await holder.query('SELECT 1 FROM ums_unit_change_requests WHERE request_id = $1 FOR UPDATE', [id]);
+  const inflight = admins.map((p, n) => p.post(`/api/v1/village-requests/${id}/approve`, { note: 'n' + n }, H));
+  await new Promise((r) => setTimeout(r, 1500));
+  await holder.query('COMMIT'); await holder.end();
+  const res = await Promise.all(inflight);
+  assert.deepEqual(res.map((x) => x.status).sort(), [201, 409], JSON.stringify(res.map((x) => x.json)));
+  assert.equal((await query(`SELECT count(*)::int n FROM ums_village WHERE village_name = 'Village Race'`))[0].n, 1);
+  // a decided request cannot be rejected or cancelled afterwards
+  assert.equal((await (await as('platform')).post(`/api/v1/village-requests/${id}/reject`, { note: 'late' }, H)).status, 409);
+  assert.equal((await ak.post(`/api/v1/village-requests/${id}/cancel`, {}, H)).status, 409);
+});
+
+test('two concurrent creations of the same name in one cell produce one village', async () => {
+  const [p1, p2] = [await as('platform'), await as('platform2')];
+  const body = { name: 'Village Twin', cell_id: await unit('cell', 1010102) };
+  const res = await Promise.all([p1.post('/api/v1/villages', body, H), p2.post('/api/v1/villages', body, H)]);
+  assert.deepEqual(res.map((x) => x.status).sort(), [201, 409]);
+  assert.equal((await query(`SELECT count(*)::int n FROM ums_village WHERE village_name = 'Village Twin'`))[0].n, 1);
+});
+
+test('every village endpoint requires login, and writes require the client header', async () => {
+  const anon = app.agent();
+  const v1 = await unit('village', 1); const c = await unit('cell', 1010101); const i = await unit('isibo', 1);
+  const gets = ['/villages', '/villages/unmapped', `/villages/${v1}`, `/villages/${v1}/isibos`, `/villages/${v1}/statistics`,
+    `/villages/${v1}/history`, `/villages/${v1}/reports`, `/cells/${c}/villages`, `/cells/${c}/village-statistics`, '/village-requests', '/settings'];
+  for (const p of gets) assert.equal((await anon.get('/api/v1' + p)).status, 401, p);
+  const writes = [['post', '/villages'], ['patch', `/villages/${v1}`], ['patch', `/villages/${v1}/status`], ['post', `/villages/${v1}/transfer`],
+    ['post', `/villages/${v1}/merge`], ['post', `/isibos/${i}/transfer`], ['post', '/village-requests'], ['post', '/village-requests/1/approve'],
+    ['post', '/village-requests/1/reject'], ['post', '/village-requests/1/cancel'], ['put', '/settings/od03.village_leader_enabled']];
+  for (const [m, p] of writes) assert.equal((await anon[m]('/api/v1' + p, {}, H)).status, 401, p);
+  const plat = await as('platform');
+  for (const [m, p] of writes) assert.equal((await plat[m]('/api/v1' + p, {})).status, 403, 'no header ' + p);
+  assert.equal((await query(`SELECT count(*)::int n FROM ums_village WHERE village_name = ''`))[0].n, 0);
+});
+
+test('changing ids in the URL or body does not bypass jurisdiction or level checks', async () => {
+  const p = await as('platform');
+  const isibo1 = await unit('isibo', 1); const v1 = await unit('village', 1); const cellA = await unit('cell', 1010101);
+  for (const bad of ['abc', '-1', '0', '99999', '1.5', String(isibo1), String(cellA)]) {
+    assert.equal((await p.get('/api/v1/villages/' + bad)).status, 404, bad);
+  }
+  assert.equal((await p.post(`/api/v1/isibos/${v1}/transfer`, { village_id: v1, reason: 'x' }, H)).status, 404);       // a village is not an isibo
+  assert.equal((await p.post(`/api/v1/isibos/${isibo1}/transfer`, { village_id: isibo1, reason: 'x' }, H)).status, 400);
+  assert.equal((await p.post(`/api/v1/isibos/${isibo1}/transfer`, { village_id: 'x', reason: 'x' }, H)).status, 400);
+  assert.equal((await p.post(`/api/v1/villages/${v1}/transfer`, { cell_id: v1, reason: 'x' }, H)).status, 400);
+  assert.equal((await p.post('/api/v1/villages', { name: 'x', cell_id: "1; DROP TABLE ums_village" }, H)).status, 400);
+  // Akagali B asks about Cell A by id: nothing is revealed, nothing can be requested
+  const ak2 = await as('akagari2');
+  for (const path of [`/villages/${v1}`, `/villages/${v1}/isibos`, `/villages/${v1}/statistics`, `/villages/${v1}/reports`, `/villages/${v1}/history`,
+    `/cells/${cellA}/villages`, `/cells/${cellA}/village-statistics`]) assert.equal((await ak2.get('/api/v1' + path)).status, 404, path);
+  assert.equal((await ak2.get('/api/v1/villages?cell_id=' + cellA)).json.data.total, 0);
+  for (const body of [{ type: 'update_village', target_id: v1, payload: { description: 'x' } },
+    { type: 'transfer_isibo', target_id: isibo1, payload: { village_id: await unit('village', 6) } },
+    { type: 'transfer_isibo', target_id: await unit('isibo', 6), payload: { village_id: v1 } },
+    { type: 'merge_village', target_id: await unit('village', 6), payload: { into_village_id: v1 } }]) {
+    assert.equal((await ak2.post('/api/v1/village-requests', { ...body, reason: 'x' }, H)).status, 403, JSON.stringify(body));
+  }
+  // Isibo leader: another isibo of the same village is hidden; another village's isibos are not reachable
+  const isibo = await as('isibo');
+  const seen = (await isibo.get(`/api/v1/villages/${v1}/isibos`)).json.data;
+  assert.deepEqual(seen.map((x) => x.id), [isibo1]);
+  assert.equal((await isibo.get(`/api/v1/villages/${await unit('village', 6)}/isibos`)).status, 404);
+  assert.equal((await isibo.get('/api/v1/village-requests')).status, 403);
+  assert.equal((await isibo.post(`/api/v1/isibos/${isibo1}/transfer`, { village_id: newVillage, reason: 'x' }, H)).status, 403);
+  assert.equal((await isibo.put('/api/v1/settings/od03.village_leader_enabled', { value: true, reason: 'x' }, H)).status, 403);
+  assert.equal((await (await as('akagari')).put('/api/v1/settings/od03.village_leader_enabled', { value: true, reason: 'x' }, H)).status, 403);
+  assert.equal((await query(`SELECT value FROM ums_settings WHERE key = 'od03.village_leader_enabled'`))[0].value, false);
+});
+
+test('responses carry no personal or account data', async () => {
+  const ak = await as('akagari'); const v1 = await unit('village', 1);
+  const bodies = [await ak.get('/api/v1/villages'), await ak.get('/api/v1/villages/' + v1), await ak.get(`/api/v1/villages/${v1}/isibos`),
+    await ak.get(`/api/v1/villages/${v1}/statistics`), await ak.get(`/api/v1/villages/${v1}/reports`), await ak.get(`/api/v1/villages/${v1}/history`),
+    await ak.get(`/api/v1/cells/${await unit('cell', 1010101)}/village-statistics`)].map((r) => JSON.stringify(r.json));
+  const names = (await query('SELECT mbr_firstname, mbr_lastname, mbr_nid, mbr_phone FROM ums_members')).flatMap((m) => Object.values(m)).filter(Boolean);
+  for (const b of bodies) {
+    assert.ok(!/usr_password|"password"|"nid"|"phone"|"email"/.test(b), b.slice(0, 200));
+    for (const n of names) assert.ok(!b.includes(`"${n}"`), `leaks ${n}`);
+  }
+});
+
+test('report numbers agree with the database', async () => {
+  const ak = await as('akagari'); const v1 = await unit('village', 1);
+  const rep = (await ak.get(`/api/v1/villages/${v1}/reports`)).json.data;
+  const hh = (await query(`SELECT count(*)::int n FROM ums_leaders l JOIN ums_users u ON u.usr_id = l.ldr_used_id WHERE u.usr_isibo = 1`))[0].n;
+  assert.equal(rep.isibos.find((i) => i.legacy_code === undefined && i.name === 'Isibo A1').households, hh);
+  assert.equal(rep.statistics.households, rep.isibos.reduce((a, i) => a + i.households, 0) +
+    (await query(`SELECT count(*)::int n FROM ums_leaders l JOIN ums_users u ON u.usr_id = l.ldr_used_id
+       WHERE l.ldr_village_code = 1 AND u.usr_isibo NOT IN (SELECT isibo_code FROM ums_isibo WHERE isibo_village_code = 1)`))[0].n);
 });

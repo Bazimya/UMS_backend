@@ -14,7 +14,7 @@
 const express = require('express');
 const { hash } = require('../models/passwords');
 const { isWithin } = require('../lib/auth');
-const { villageLeaderEnabled } = require('../lib/settings');
+const { villageLeaderEnabled, holdsLeadershipLine } = require('../lib/settings');
 const { pool, tx, one } = require('./db');
 const { h, validate, forbidden, notFound, bad, conflict, audit } = require('./http');
 
@@ -22,14 +22,13 @@ const router = express.Router();
 const POSITION_LEVEL = { Isibo: 'isibo', Admin: 'village', Imibereho: 'village', Iterambere: 'village', Umutekano: 'village',
   Akagari: 'cell', Sector: 'sector', District: 'district' };
 const COMMITTEE = ['Imibereho', 'Iterambere', 'Umutekano'];
-const LINE_ROLES = ['Admin', 'Akagari', 'Sector', 'District', 'SystemAdmin'];
 
 const unitRow = (q, id) => one(q, 'SELECT * FROM ums_admin_units WHERE unit_id = $1', [id]);
 async function strictlyAbove(user, unitId) {
   return Number(unitId) !== Number(user.unitId) && isWithin(unitId, user.unitId);
 }
 /** VIL-14 / OD-03: village-level leadership powers stay off until the Village Leader role is decided */
-const lineRole = async (user) => LINE_ROLES.includes(user.role) && (user.role !== 'Admin' || villageLeaderEnabled());
+const lineRole = holdsLeadershipLine;
 async function canAppoint(user, unitId, position) {
   if (!(await lineRole(user))) return false;
   if (user.role === 'SystemAdmin') return true;

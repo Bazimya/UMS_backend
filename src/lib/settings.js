@@ -9,4 +9,8 @@ async function getSetting(key, fallback = null) {
 /** OD-03: Village Leader role. false until the project owner formally decides it (VIL-14). */
 const villageLeaderEnabled = async () => (await getSetting('od03.village_leader_enabled', false)) === true;
 
-module.exports = { getSetting, villageLeaderEnabled };
+/** roles on the leadership line (appoint / verify / end terms); the village leader only once OD-03 is decided */
+const LINE_ROLES = ['Admin', 'Akagari', 'Sector', 'District', 'SystemAdmin'];
+const holdsLeadershipLine = async (user) => LINE_ROLES.includes(user.role) && (user.role !== 'Admin' || villageLeaderEnabled());
+
+module.exports = { getSetting, villageLeaderEnabled, holdsLeadershipLine };

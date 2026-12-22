@@ -5,6 +5,7 @@ const { pool } = require('../db');
 const bcrypt = require('bcryptjs');
 const { isWithin } = require('../lib/auth');
 const { hash } = require('../models/passwords');
+const { holdsLeadershipLine } = require('../lib/settings');
 const { h, validate, forbidden, notFound, bad, conflict, requireRole, audit } = require('./http');
 
 const router = express.Router();
@@ -40,6 +41,7 @@ router.get('/me', h(async (req) => ({
   userId: req.user.userId, username: req.user.username, role: req.user.role, isStaff: req.user.isStaff,
   leaderId: req.user.leaderId || null, unit: req.user.unitId ? await unitPath(req.user.unitId) : [],
   assignment: req.user.assignment,
+  can_lead: await holdsLeadershipLine(req.user),   // may appoint / verify / end leaders (OD-03 aware)
 })));
 
 /**

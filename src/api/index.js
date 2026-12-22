@@ -23,6 +23,8 @@ router.use((err, req, res, next) => {
   if (err.code === 'P0001' && /^UMS:/.test(err.message)) {   // business rule raised by a trigger
     return res.status(409).json({ error: { code: 'conflict', message: err.message.replace(/^UMS:\s*/, '') } });
   }
+  // a value the database cannot read as a number (e.g. /households/abc): the client's mistake, not a server error
+  if (err.code === '22P02' || err.code === '22003') return res.status(400).json({ error: { code: 'validation_failed', message: 'Invalid value in the request' } });
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: { code: 'bad_json', message: 'Malformed JSON' } });
   console.error(err);
   return res.status(500).json({ error: { code: 'internal', message: process.env.NODE_ENV === 'production' ? 'Internal error' : err.message } });

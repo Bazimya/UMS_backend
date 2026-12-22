@@ -24,6 +24,8 @@ const OVERSIGHT = ['Akagari', 'Sector', 'District'];
 const OWN_VILLAGE = ['Isibo', 'Admin', 'Imibereho', 'Iterambere', 'Umutekano'];
 const STATUSES = ['active', 'inactive', 'archived'];
 const UNAVAILABLE = 'not available: module not implemented yet';
+/** ids from URLs and bodies: whole numbers only, anything else matches nothing */
+const toId = (x) => (/^\d{1,9}$/.test(String(x)) ? Number(x) : 0);
 
 /* ------------------------------------------------------------------ reading helpers */
 const VILLAGE_SELECT = `SELECT v.unit_id AS id, 'VIL' AS type_code, v.name, v.official_code, v.code AS legacy_code, v.description,
@@ -34,7 +36,7 @@ const VILLAGE_SELECT = `SELECT v.unit_id AS id, 'VIL' AS type_code, v.name, v.of
   WHERE v.level = 'village'`;
 
 const unitOf = (q, id, level, lock = false) => one(q,
-  `SELECT * FROM ums_admin_units WHERE unit_id = $1 AND level = $2${lock ? ' FOR UPDATE' : ''}`, [Number(id) || 0, level]);
+  `SELECT * FROM ums_admin_units WHERE unit_id = $1 AND level = $2${lock ? ' FOR UPDATE' : ''}`, [toId(id), level]);
 
 /** 'full' | 'basic' | null */
 async function accessLevel(user, villageId) {
@@ -44,13 +46,17 @@ async function accessLevel(user, villageId) {
   return null;
 }
 async function readableVillage(req, id) {
-  const v = await one(pool, `${VILLAGE_SELECT} AND v.unit_id = $1`, [Number(id) || 0]);
+  const v = await one(pool, `${VILLAGE_SELECT} AND v.unit_id = $1`, [toId(id)]);
   if (!v) throw notFound('Village');
   const level = await accessLevel(req.user, v.id);
   if (!level) { await audit(req, 'village.access_denied', 'village', v.id, null, v.id); throw notFound('Village'); }
   return { v, level };
 }
-const requireFull = (level) => { if (level !== 'full') throw forbidden('Village statistics and administration are not available to your role'); };
+async function requireFull(req, v, level) {
+  if (level === 'full') return;
+  await audit(req, 'village.access_denied', 'village', v.id, { path: req.path }, v.id);
+  throw forbidden('Village statistics and administration are not available to your role');
+}
 
 async function history(q, unitId, event, f) {
   await q.query(`INSERT INTO ums_unit_history (unit_id, event, changes, old_parent_id, new_parent_id, reason, request_id, related_unit_id, actor_id)
@@ -240,11 +246,23 @@ async function target(q, type, id) {
   return u;
 }
 
-/** run an operation in a transaction, then audit it (before/after values, reason, request reference, outcome) */
-async function run(req, type, targetId, payload, reason, requestId = null) {
+/** structural changes are serialized, so uniqueness checks (name per cell) cannot race; they are rare and short */
+const STRUCTURE_LOCK = 0x554d5356;   // 'UMSV'
+
+/**
+ * run an operation in a transaction, then audit it (before/after values, reason, request reference, outcome).
+ * hooks.before / hooks.after run inside the same transaction (used to lock and close an approved request).
+ */
+async function run(req, type, targetId, payload, reason, requestId = null, hooks = {}) {
   const p = validate(payload, SCHEMAS[type]);
   try {
-    const result = await tx(async (q) => OPS[type](q, { actor: req.user.userId, reason, requestId }, p, await target(q, type, targetId)));
+    const result = await tx(async (q) => {
+      await q.query('SELECT pg_advisory_xact_lock($1)', [STRUCTURE_LOCK]);
+      if (hooks.before) await hooks.before(q);
+      const out = await OPS[type](q, { actor: req.user.userId, reason, requestId }, p, await target(q, type, targetId));
+      if (hooks.after) await hooks.after(q, out);
+      return out;
+    });
     await audit(req, `village.${type}`, type === 'transfer_isibo' ? 'isibo' : 'village', result.village_id || result.isibo_id,
       { payload: p, reason, request_id: requestId, outcome: 'applied', result });
     return result;
@@ -319,20 +337,20 @@ router.get('/villages/:id/isibos', h(async (req) => {
 
 router.get('/villages/:id/statistics', h(async (req) => {
   const { v, level } = await readableVillage(req, req.params.id);
-  requireFull(level);
+  await requireFull(req, v, level);
   return { village_id: v.id, name: v.name, ...(await villageStats(v.id)) };
 }));
 
 router.get('/villages/:id/history', h(async (req) => {
   const { v, level } = await readableVillage(req, req.params.id);
-  requireFull(level);
+  await requireFull(req, v, level);
   return (await pool.query(`SELECT h.*, u.level, u.name AS unit_name FROM ums_unit_history h JOIN ums_admin_units u ON u.unit_id = h.unit_id
      WHERE h.unit_id = $1 OR h.old_parent_id = $1 OR h.new_parent_id = $1 OR h.related_unit_id = $1 ORDER BY h.at, h.history_id`, [v.id])).rows;
 }));
 
 router.get('/villages/:id/reports', h(async (req) => {
   const { v, level } = await readableVillage(req, req.params.id);
-  requireFull(level);
+  await requireFull(req, v, level);
   const isibos = (await pool.query(`SELECT i.unit_id AS id, i.name, i.status,
       (SELECT count(*) FROM (${HOUSEHOLDS_IN_UNIT.replace(/\$1/g, 'i.unit_id')}) hh)::int AS households,
       (SELECT count(*) FROM ums_members m WHERE m.mbr_leader_id IN (${HOUSEHOLDS_IN_UNIT.replace(/\$1/g, 'i.unit_id')}))::int AS residents
@@ -370,7 +388,6 @@ const direct = (type, idParam) => [async (req, res, next) => {
   return next(forbidden(req.user.role === 'Akagari' ? 'Akagali leaders submit a village request instead (POST /village-requests)' : undefined));
 }, h(async (req) => {
   const { reason, ...payload } = req.body || {};
-  if (type === 'village_status') delete payload.reason;
   return run(req, type, idParam ? req.params.id : null, payload, typeof reason === 'string' ? reason.trim() || null : null);
 })];
 
@@ -390,7 +407,7 @@ async function requestScopeOk(user, type, targetId, payload) {
   else ids.push(targetId);
   if (type === 'transfer_isibo') ids.push(payload.village_id);
   if (type === 'merge_village') ids.push(payload.into_village_id);
-  for (const id of ids) if (!id || !(await isWithin(Number(id), user.unitId))) return false;
+  for (const id of ids) if (!id || !(await isWithin(toId(id), user.unitId))) return false;
   return true;   // transfer_village: the destination Akagali is decided by the platform admin
 }
 
@@ -429,37 +446,45 @@ router.get('/village-requests', h(async (req) => {
   return (await pool.query(`SELECT r.* FROM ums_unit_change_requests r WHERE ${where} ORDER BY r.requested_at DESC`, params)).rows;
 }));
 
-async function pendingRequest(id) {
-  const r = await one(pool, 'SELECT * FROM ums_unit_change_requests WHERE request_id = $1', [Number(id) || 0]);
+async function pendingRequest(q, id, lock = false) {
+  const r = await one(q, `SELECT * FROM ums_unit_change_requests WHERE request_id = $1${lock ? ' FOR UPDATE' : ''}`, [toId(id)]);
   if (!r) throw notFound('Request');
   if (r.status !== 'pending') throw conflict(`The request is ${r.status}`);
   return r;
 }
+/** closes a pending request; the status condition makes concurrent decisions safe (only one wins) */
+async function closeRequest(id, status, set, params) {
+  const r = await one(pool, `UPDATE ums_unit_change_requests SET status = '${status}', decided_at = now()${set}
+     WHERE request_id = $1 AND status = 'pending' RETURNING request_id`, [id, ...params]);
+  if (!r) throw conflict('The request was already decided');
+}
 
 router.post('/village-requests/:id/approve', requireRole('SystemAdmin'), h(async (req) => {
   const v = validate(req.body, { note: { type: 'string', required: true, max: 2000 } });
-  const r = await pendingRequest(req.params.id);
+  const r = await pendingRequest(pool, req.params.id);
   if (r.requested_by === req.user.userId) throw forbidden('A request must be decided by someone other than the requester');
-  const result = await run(req, r.type, r.target_unit_id, r.payload, r.reason, r.request_id);
-  await pool.query(`UPDATE ums_unit_change_requests SET status = 'applied', decided_by = $2, decided_at = now(), decision_note = $3, result = $4
-     WHERE request_id = $1`, [r.request_id, req.user.userId, v.note, JSON.stringify(result)]);
+  // the request row is locked and re-checked inside the transaction that applies it: it cannot be applied twice
+  const result = await run(req, r.type, r.target_unit_id, r.payload, r.reason, r.request_id, {
+    before: (q) => pendingRequest(q, r.request_id, true),
+    after: (q, out) => q.query(`UPDATE ums_unit_change_requests SET status = 'applied', decided_by = $2, decided_at = now(), decision_note = $3,
+        result = $4 WHERE request_id = $1`, [r.request_id, req.user.userId, v.note, JSON.stringify(out)]),
+  });
   await audit(req, 'village_request.approve', 'village_request', r.request_id, { note: v.note, result });
   return { request_id: r.request_id, status: 'applied', result };
 }));
 
 router.post('/village-requests/:id/reject', requireRole('SystemAdmin'), h(async (req) => {
   const v = validate(req.body, { note: { type: 'string', required: true, max: 2000 } });
-  const r = await pendingRequest(req.params.id);
-  await pool.query(`UPDATE ums_unit_change_requests SET status = 'rejected', decided_by = $2, decided_at = now(), decision_note = $3 WHERE request_id = $1`,
-    [r.request_id, req.user.userId, v.note]);
+  const r = await pendingRequest(pool, req.params.id);
+  await closeRequest(r.request_id, 'rejected', ', decided_by = $2, decision_note = $3', [req.user.userId, v.note]);
   await audit(req, 'village_request.reject', 'village_request', r.request_id, v);
   return { request_id: r.request_id, status: 'rejected' };
 }));
 
 router.post('/village-requests/:id/cancel', h(async (req) => {
-  const r = await pendingRequest(req.params.id);
+  const r = await pendingRequest(pool, req.params.id);
   if (r.requested_by !== req.user.userId) throw forbidden('Only the requester can cancel a request');
-  await pool.query(`UPDATE ums_unit_change_requests SET status = 'cancelled', decided_at = now() WHERE request_id = $1`, [r.request_id]);
+  await closeRequest(r.request_id, 'cancelled', '', []);
   await audit(req, 'village_request.cancel', 'village_request', r.request_id, null);
   return { request_id: r.request_id, status: 'cancelled' };
 }));

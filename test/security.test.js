@@ -109,3 +109,12 @@ test('security-relevant actions are audited', async () => {
   const actions = new Set(rows.map((r) => r.action));
   for (const a of ['login.success', 'login.failed', 'login.locked', 'login.inactive', 'isibo.create']) assert.ok(actions.has(a), a);
 });
+
+test('malformed ids are rejected cleanly across the API (never a server error)', async () => {
+  const a = app.agent(); await a.login('admin');
+  for (const p of ['/households/abc', '/households/1.5', '/households/99999999999', '/units/abc', '/units/1.5/children', '/leadership/abc',
+    '/handovers/abc', '/villages/abc', '/villages/1.5/statistics']) {
+    const r = await a.get('/api/v1' + p);
+    assert.ok([400, 403, 404].includes(r.status), p + ' -> ' + r.status);
+  }
+});
