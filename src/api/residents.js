@@ -32,6 +32,12 @@ const RESIDENT_SELECT = `SELECT m.*, l.ldr_village_code, hu.usr_isibo, w.ubw_nam
 /** turns the NID trigger's error into a 409 with the existing resident number */
 const nidConflict = (e) => (e.code === 'P0001' && /already registered/.test(e.message) ? conflict(e.message.replace(/^UMS:\s*/, '')) : e);
 
+/** reference lists for forms */
+router.get('/reference', h(async () => ({
+  categories: (await pool.query('SELECT cat_cotegory_code AS code, cat_category_name AS name FROM ums_category ORDER BY cat_cotegory_code')).rows,
+  insurances: (await pool.query('SELECT ubw_id AS id, ubw_name AS name FROM ums_ubwishingizi ORDER BY ubw_id')).rows,
+})));
+
 router.get('/residents', h(async (req) => {
   if (!req.user.isStaff) throw forbidden();
   const q = validate(req.query, {

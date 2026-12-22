@@ -83,3 +83,16 @@ API (`/api/v1`):
   ends the outgoing term and deactivates that account; the incoming leader acknowledges to complete.
 
 Tests: 37 (adds residents/leadership/handover lifecycle and the 004 backfill on pre-existing data).
+
+## Phase 3b - new pages (frontend branch `migration/upgrade`)
+- `src/app/` in UMS_frontend: hand-written React pages under `/app` (Kinyarwanda default, English switch; strings in
+  `src/app/i18n.js`, Kinyarwanda to be reviewed by a native speaker). Dashboard, residents (search, household,
+  register household, add member, status change), leaders (appoint with unit picker, verify/reject/end, filters),
+  handovers (report editor, submit, successor appointment, acknowledgement), my leaders (families), duplicate IDs.
+- Legacy pages unchanged except a floating link to the new pages (`main.jsx`); same login and session.
+- `vite.config.js`: backend proxy target can be overridden with `UMS_BACKEND` (default unchanged).
+- Backend: `GET /api/v1/reference` (ubudehe categories, insurance schemes) for forms.
+- Verified in a real browser (headless Edge) against an isolated backend on `ums_test`: 18 checks covering legacy login
+  and link, dashboard, scoped resident list and search, household registration, field validation, member without NID,
+  language switch, appointment through the unit picker, two-person verification, family view, new leader login,
+  handover submission. No errors from the new pages.
