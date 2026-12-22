@@ -140,3 +140,18 @@ to 400 across `/api/v1`; (5) denied statistics/report/history reads were not aud
 verify/appoint to village leaders while OD-03 is off -> `/me.can_lead` from the same server rule drives the page.
 Tests: 60 backend (both race tests shown to fail without their fix), 19 browser checks, realistic run on a copy of the
 dev database (26 checks), 005 on a representative dataset (4 cells, 24 villages, 97 isibos, 192 households).
+
+## Phase 5 - leader-assisted password reset (for narada's login page; decision: leader-assisted, on `paccy`)
+- Frontend: narada's branch merged into `paccy` (new login page + green theme for Isibo/Family pages). Her
+  "Wibagiwe ijambo banga" link now opens `/password-reset` (public page in her design); leaders get
+  `/app/password-resets`.
+- Migration `006_password_resets` (+ down, refuses once records exist): `ums_password_resets` (one open reset per
+  account, bcrypt hash of the code only), index on `ums_audit_log (action, ip, at)` for rate limiting.
+- API: `POST /public/password-reset` {username} (no login; same answer for unknown/inactive accounts; 10 requests per
+  address per hour), `GET /password-resets`, `POST /password-resets/:id/issue` {note} (code shown once, valid 30 min),
+  `POST /password-resets/:id/reject` {note}, `POST /public/password-reset/complete` {username, code, new_password,
+  confirm_password} (5 wrong codes cancel the code). Requests expire after 7 days.
+- Who issues: SystemAdmin (another SystemAdmin for a SystemAdmin account); for families the Isibo, village, Akagari,
+  Sector or District official over the household; for leaders the leadership line strictly above (OD-03 aware).
+  Never one's own account. Everything audited; the code is never stored or logged in clear.
+- Applied to the dev database `ums`. Tests: 68 backend; browser: 12 reset-flow + 19 regression checks.

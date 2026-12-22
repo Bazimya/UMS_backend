@@ -8,12 +8,15 @@ const { HttpError, requireAuth, requireAppHeader } = require('./http');
 
 const router = express.Router();
 router.use(requireAppHeader);
+// no login needed: asking for / completing a password reset from the login page
+router.use(require('./passwordResets').publicRouter);
 router.use(requireAuth);
 router.use(require('./units'));
 router.use(require('./residents'));
 router.use(require('./leadership'));
 router.use(require('./handovers'));
 router.use(require('./villages'));
+router.use(require('./passwordResets'));
 
 router.use((req, res) => res.status(404).json({ error: { code: 'not_found', message: 'No such endpoint' } }));
 // eslint-disable-next-line no-unused-vars

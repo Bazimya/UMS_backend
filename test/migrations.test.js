@@ -4,6 +4,10 @@ const assert = require('node:assert/strict');
 const { resetDb, query } = require('./helpers');
 const migrate = require('../scripts/migrate');
 const quiet = { log: () => {} };
+/** rolls back until the given migration is the latest applied */
+async function downTo(name) {
+  while ((await query('SELECT max(name) m FROM ums_schema_migrations'))[0].m > name) await migrate.down({ ...quiet, confirm: true });
+}
 
 before(async () => { await resetDb(); });
 
@@ -68,6 +72,7 @@ test('005 keeps existing villages and isibos, records a baseline, never invents 
   assert.ok((await query(`SELECT * FROM ums_admin_units WHERE level = 'village'`)).every((v) => v.status === 'active' && v.official_code === null));
   // once real history exists the rollback refuses (it would lose it) and changes nothing
   await query(`INSERT INTO ums_unit_history (unit_id, event, reason) SELECT unit_id, 'updated', 'x' FROM ums_admin_units WHERE level = 'village' LIMIT 1`);
+  await downTo('005_village_module.sql');
   await assert.rejects(migrate.down({ ...quiet, confirm: true }));
   assert.equal((await query('SELECT max(name) m FROM ums_schema_migrations'))[0].m, '005_village_module.sql');
 });
@@ -136,10 +141,18 @@ test('005 on a representative dataset: every legacy row unchanged, quirks kept a
   // new legacy codes continue after the highest existing one
   assert.ok(Number((await query(`SELECT last_value FROM ums_village_code_seq`))[0].last_value) >= 2046);
 
-  await migrate.down({ ...quiet, confirm: true });                          // nothing but baseline yet: rollback allowed
+  await downTo('004_residents_leadership.sql');                            // nothing but baseline yet: rollback allowed
   assert.deepEqual(await snap(), before);
   assert.equal((await query(`SELECT to_regclass('ums_unit_history') t`))[0].t, null);
   await migrate.up(quiet);                                                  // and re-applies identically
   assert.deepEqual(await snap(), before);
   assert.equal((await query(`SELECT count(*)::int n FROM ums_unit_history`))[0].n, villages + isibos);
+});
+
+test('006 rollback refuses once password reset records exist', async () => {
+  await resetDb();
+  await query(`INSERT INTO ums_password_resets (user_id) SELECT usr_id FROM ums_users WHERE usr_username = 'family'`);
+  await assert.rejects(migrate.down({ ...quiet, confirm: true }), /failed and was undone/);
+  assert.equal((await query('SELECT max(name) m FROM ums_schema_migrations'))[0].m, '006_password_resets.sql');
+  assert.equal((await query('SELECT count(*)::int n FROM ums_password_resets'))[0].n, 1);
 });
