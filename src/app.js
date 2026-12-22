@@ -5,6 +5,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const express = require('express');
 const cookieSession = require('cookie-session');
 const pages = require('./routes/pages');
+const adminApi = require('./routes/admin');
 
 const app = express();
 app.disable('x-powered-by');
@@ -12,6 +13,8 @@ app.disable('x-powered-by');
 // CodeIgniter config: sess_cookie_name = ci_session, sess_expiration = 7200
 app.use(cookieSession({
   name: 'ci_session', keys: [process.env.SESSION_SECRET || 'change-me'], maxAge: 7200 * 1000, httpOnly: true, sameSite: 'lax' }));
+// Admin API (roles/permissions): has its own strict JSON parsing and error format; other /api paths fall through
+app.use('/api', adminApi);
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
