@@ -123,3 +123,10 @@ the module adds controlled management on top of it. Legacy pages and their table
 - Applied to the dev database `ums` (1 cell, 1 village, 1 isibo kept; 2 baseline rows; 0 unmapped).
 
 Tests: 51 (adds `test/villages.test.js` and the 005 migration test).
+
+## Phase 4b - change password in the new app
+- `POST /api/v1/me/password` {current_password, new_password, confirm_password}: current password required (bcrypt),
+  at least 8 characters, must differ; wrong attempts count toward the login lockout (5 -> 15 min); audited
+  (`password.change`, `password.change_failed`). Session stays open. Works for every role, including SystemAdmin.
+- Frontend: `/app/password` page, linked from the top bar (rw/en). Browser-checked: 9/9.
+- Tests: 52.

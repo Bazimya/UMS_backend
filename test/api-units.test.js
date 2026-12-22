@@ -63,3 +63,28 @@ test('the hierarchy is expandable with new levels (system admin only)', async ()
   const levels = (await root.get('/api/v1/unit-levels')).json.data.map((l) => l.level);
   assert.deepEqual(levels, ['country', 'province', 'district', 'sector', 'cell', 'village', 'zone', 'isibo']);
 });
+
+test('users change their own password from the new app; wrong current passwords count toward the lockout', async () => {
+  const a = await as('imibereho');
+  const P = '/api/v1/me/password';
+  assert.equal((await a.post(P, { current_password: 'imibereho-pw', new_password: 'short', confirm_password: 'short' }, H)).status, 400);
+  const mism = await a.post(P, { current_password: 'imibereho-pw', new_password: 'new-pass-123', confirm_password: 'other-pass-1' }, H);
+  assert.equal(mism.json.error.details.confirm_password, 'does not match');
+  const wrong = await a.post(P, { current_password: 'nope', new_password: 'new-pass-123', confirm_password: 'new-pass-123' }, H);
+  assert.equal(wrong.status, 400); assert.equal(wrong.json.error.details.current_password, 'wrong password');
+  assert.equal((await a.post(P, { current_password: 'imibereho-pw', new_password: 'imibereho-pw', confirm_password: 'imibereho-pw' }, H)).status, 400);
+  assert.equal((await a.post(P, { current_password: 'imibereho-pw', new_password: 'new-pass-123', confirm_password: 'new-pass-123' })).status, 403); // header
+  const ok = await a.post(P, { current_password: 'imibereho-pw', new_password: 'new-pass-123', confirm_password: 'new-pass-123' }, H);
+  assert.equal(ok.status, 201, JSON.stringify(ok.json));
+  assert.equal((await a.get('/api/v1/me')).status, 200);                          // session stays open
+  const fresh = app.agent();
+  assert.ok((await fresh.form('/api/page/Login', { username: 'imibereho', password: 'new-pass-123' })).json.redirect);
+  const failed = (await query(`SELECT usr_failed_logins FROM ums_users WHERE usr_username = 'imibereho'`))[0].usr_failed_logins;
+  assert.equal(failed, 0);
+  const trail = (await query(`SELECT action FROM ums_audit_log WHERE action LIKE 'password.%' ORDER BY audit_id`)).map((r) => r.action);
+  assert.deepEqual(trail, ['password.change_failed', 'password.change']);
+  // five wrong attempts lock the account
+  for (let i = 0; i < 5; i++) await a.post(P, { current_password: 'x', new_password: 'new-pass-456', confirm_password: 'new-pass-456' }, H);
+  assert.equal((await a.post(P, { current_password: 'new-pass-123', new_password: 'new-pass-456', confirm_password: 'new-pass-456' }, H)).status, 403);
+  assert.match((await app.agent().form('/api/page/Login', { username: 'imibereho', password: 'new-pass-123' })).json.alert, /locked/);
+});

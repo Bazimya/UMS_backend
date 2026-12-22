@@ -2,7 +2,9 @@
 // Administrative hierarchy: levels, units, tree navigation and creation within the caller's jurisdiction.
 const express = require('express');
 const { pool } = require('../db');
+const bcrypt = require('bcryptjs');
 const { isWithin } = require('../lib/auth');
+const { hash } = require('../models/passwords');
 const { h, validate, forbidden, notFound, bad, conflict, requireRole, audit } = require('./http');
 
 const router = express.Router();
@@ -39,6 +41,33 @@ router.get('/me', h(async (req) => ({
   leaderId: req.user.leaderId || null, unit: req.user.unitId ? await unitPath(req.user.unitId) : [],
   assignment: req.user.assignment,
 })));
+
+/**
+ * change one's own password: the current password is required; wrong attempts count toward the login lockout
+ * (5 failures -> 15 minutes), so this cannot be used to guess the password of an open session
+ */
+router.post('/me/password', h(async (req) => {
+  const v = validate(req.body, {
+    current_password: { type: 'string', required: true, max: 200 },
+    new_password: { type: 'string', required: true, max: 100, pattern: /^.{8,}$/, message: 'at least 8 characters' },
+    confirm_password: { type: 'string', required: true, max: 100 } });
+  if (v.new_password !== v.confirm_password) throw bad('The passwords do not match', { confirm_password: 'does not match' });
+  const u = (await pool.query('SELECT usr_password, usr_locked_until > now() AS locked FROM ums_users WHERE usr_id = $1', [req.user.userId])).rows[0];
+  if (u.locked) throw forbidden('Too many wrong attempts; try again in 15 minutes');
+  const stored = String(u.usr_password);
+  if (!/^\$2[aby]\$/.test(stored) || !(await bcrypt.compare(v.current_password, stored))) {
+    await pool.query(`UPDATE ums_users SET usr_failed_logins = usr_failed_logins + 1,
+        usr_locked_until = CASE WHEN usr_failed_logins + 1 >= 5 THEN now() + interval '15 minutes' ELSE usr_locked_until END WHERE usr_id = $1`,
+    [req.user.userId]);
+    await audit(req, 'password.change_failed', 'user', req.user.userId);
+    throw bad('The current password is wrong', { current_password: 'wrong password' });
+  }
+  if (v.new_password === v.current_password) throw bad('Choose a new password', { new_password: 'same as the current password' });
+  await pool.query(`UPDATE ums_users SET usr_password = $2, usr_password_changed_at = now(), usr_failed_logins = 0, usr_locked_until = NULL
+     WHERE usr_id = $1`, [req.user.userId, hash(v.new_password)]);
+  await audit(req, 'password.change', 'user', req.user.userId);
+  return { changed: true };
+}));
 
 router.get('/unit-levels', h(async () => (await pool.query('SELECT level, rank, name_rw, name_en, legacy_table IS NOT NULL AS legacy FROM ums_unit_levels ORDER BY rank')).rows));
 
