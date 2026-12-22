@@ -53,3 +53,33 @@ Tests: 27 (legacy regression, migrations, security, API).
 
 Known remaining (not changed): `ums_parent_evening` has no village column, so "akagoroba" lists stay global;
 `Akagari::abagize_komite` looks for role name `Umudugudu` while village leaders have role `Admin`.
+
+## Phase 3 - residents & leaders (decisions: UMS number + unique optional NID; enforce access everywhere)
+Database (`004_residents_leadership.sql`, rollback refuses while handovers/appointments exist):
+- `ums_members.mbr_resident_no` (`UMS0000001`...): permanent number for every resident, existing ones numbered.
+  `mbr_status` (active/moved/deceased), `mbr_created_at`. `mbr_nid` is now optional (children).
+- Household heads that existed only in `ums_leaders` got their resident record (additive backfill).
+- Trigger `ums_member_nid_unique`: a 16-digit NID can be registered to one resident only. Existing duplicates are not
+  touched: view `ums_identity_duplicates` lists them, `ums_identity_reviews` records the leader's decision.
+- Legacy FK `ums_admin.adm_id -> ums_village` (made a 3rd leader impossible, KNOWN-ORIGINAL-ISSUES) replaced by the
+  intended `adm_village_code -> ums_village` (NOT VALID: existing rows are never rejected). Rollback restores the old one.
+- `ums_leadership_assignments`: who leads which unit in which position, appointment + verification + term dates.
+  Existing leaders were migrated as active, source `legacy`, *unverified* (no one lost access).
+- `ums_handovers`: report (summary, checklist, assets, open issues) frozen by trigger once submitted.
+
+API (`/api/v1`):
+- Residents: `GET /residents?q=&unit_id=&status=`, `GET /residents/:no`, `PATCH /residents/:no` (reason required for NID
+  or status changes; old/new values audited, NIDs masked in the log), `GET /households/:id`, `POST /households`
+  (family login + household + head), `POST /households/:id/members`, `GET /residents/duplicates`,
+  `POST /residents/duplicates/:nid/review`. NIDs are masked unless the caller is staff of that jurisdiction or the
+  household itself.
+- Leadership: `GET /leadership?unit_id=&status=&unverified=true`, `GET /leadership/my-leaders` (residents check that a
+  leader is genuine and verified; no private data), `GET /leadership/:id`, `POST /leadership/appointments`,
+  `POST /leadership/:id/verify` (approve/reject; also verifies migrated leaders), `POST /leadership/:id/end`.
+  Two-person rule: verifier is above the unit and is neither the appointee nor the appointer (SystemAdmin exempt).
+  New accounts stay suspended until verified. One active leader per unit + position.
+- Handovers: `GET /handovers`, `GET /handovers/:id`, `POST /handovers`, `PATCH /handovers/:id` (draft only),
+  `POST /handovers/:id/submit`, `POST /handovers/:id/cancel`, `POST /handovers/:id/acknowledge`. Verifying the successor
+  ends the outgoing term and deactivates that account; the incoming leader acknowledges to complete.
+
+Tests: 37 (adds residents/leadership/handover lifecycle and the 004 backfill on pre-existing data).

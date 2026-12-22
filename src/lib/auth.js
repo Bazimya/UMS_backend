@@ -94,6 +94,18 @@ async function loadPrincipal(req) {
   return req._principal;
 }
 
+/**
+ * SQL returning the ids (ldr_leader_id) of households inside unit $1: a household belongs to the isibo of its head's
+ * account, and to the village in ums_leaders.ldr_village_code. Used for lists AND single-record checks so they agree.
+ */
+const HOUSEHOLDS_IN_UNIT = `
+  WITH RECURSIVE sub AS (
+    SELECT unit_id, level, code FROM ums_admin_units WHERE unit_id = $1
+    UNION ALL SELECT c.unit_id, c.level, c.code FROM ums_admin_units c JOIN sub ON c.parent_id = sub.unit_id)
+  SELECT l.ldr_leader_id FROM ums_leaders l LEFT JOIN ums_users hu ON hu.usr_id = l.ldr_used_id
+   WHERE EXISTS (SELECT 1 FROM sub WHERE (sub.level = 'isibo' AND sub.code = hu.usr_isibo)
+                                    OR (sub.level = 'village' AND sub.code = l.ldr_village_code))`;
+
 /** Unit (ums_admin_units.unit_id) of a household, via the isibo of its head's user account, else its village. */
 async function householdUnit(leaderId) {
   const r = await pool.query(`
@@ -110,10 +122,9 @@ async function canAccessHousehold(p, leaderId) {
   if (!p || leaderId == null || leaderId === '') return false;
   if (p.role === 'Family') return Number(p.leaderId) === Number(leaderId);
   if (p.role === 'SystemAdmin') return true;
-  const unit = await householdUnit(leaderId);
-  if (unit == null) return false;
-  // a household mirrored only at village level is visible to an isibo leader of that village (legacy data gap)
-  return isWithin(unit, p.unitId) || (p.level === 'isibo' && isWithin(p.unitId, unit));
+  if (!p.isStaff || p.unitId == null) return false;
+  const r = await pool.query(`SELECT 1 FROM (${HOUSEHOLDS_IN_UNIT}) h WHERE h.ldr_leader_id = $2`, [p.unitId, leaderId]);
+  return r.rowCount > 0;
 }
 
 async function audit(req, action, entity, entityId, details, unitId) {
@@ -127,5 +138,5 @@ async function audit(req, action, entity, entityId, details, unitId) {
   } catch (e) { console.error('audit failed', e.message); }
 }
 
-module.exports = { ROLE_LEVEL, STAFF, HOME, loadPrincipal, isWithin, ancestorAt, unitByLevelCode, householdUnit,
+module.exports = { ROLE_LEVEL, STAFF, HOME, HOUSEHOLDS_IN_UNIT, loadPrincipal, isWithin, ancestorAt, unitByLevelCode, householdUnit,
   canAccessHousehold, audit };

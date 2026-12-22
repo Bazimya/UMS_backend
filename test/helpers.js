@@ -25,6 +25,10 @@ async function resetDb() {
   await migrate.up({ log: () => {} });
   const f = new Client();
   await f.connect();
+  try { return await loadFixtures(f); } finally { await f.end(); }
+}
+
+async function loadFixtures(f) {
   const h = (p) => bcrypt.hashSync(p, 4);
   await f.query(`
     INSERT INTO ums_province VALUES (1,'P');
@@ -77,7 +81,6 @@ async function resetDb() {
     const col = t === 'ums_admin' ? 'adm_id' : 'roles_id';
     await f.query(`SELECT setval(pg_get_serial_sequence('${t}','${col}'), (SELECT max(${col}) FROM ${t}))`);
   }
-  await f.end();
   return { leaderId: ldr, leaderId2: ldr2, guestId2: guest2 };
 }
 
