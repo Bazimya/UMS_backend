@@ -110,10 +110,15 @@ test('appointment stays inactive until a second official verifies it', async () 
   assert.match((await as('grace', 'grace-pass-1')).login_result.alert, /not active/);
   assert.equal((await cell.post(`/api/v1/leadership/${isiboAsg}/verify`, { approve: true, note: 'ok' }, H)).status, 403); // appointer
   assert.equal((await (await as('isibo')).post(`/api/v1/leadership/${isiboAsg}/verify`, { approve: true, note: 'ok' }, H)).status, 403); // same level
-  const wrongLevel = await cell.post('/api/v1/leadership/appointments', { unit_id: await unit('isibo', 1), position: 'Admin', firstname: 'a',
+  const wrongLevel = await cell.post('/api/v1/leadership/appointments', { unit_id: await unit('village', 1), position: 'Isibo', firstname: 'a',
     lastname: 'b', nid: '1199180012345641', phone: '0788111223', username: 'wrong', password: 'password-1' }, H);
   assert.equal(wrongLevel.status, 400);
-  const v = await (await as('admin')).post(`/api/v1/leadership/${isiboAsg}/verify`, { approve: true, note: 'Elected 2026-12-20, minutes seen' }, H);
+  // OD-03 undecided: no Village Leader appointments, and village leaders do not verify
+  const od03 = await cell.post('/api/v1/leadership/appointments', { unit_id: await unit('village', 1), position: 'Admin', firstname: 'a',
+    lastname: 'b', nid: '1199180012345641', phone: '0788111223', username: 'wrong', password: 'password-1' }, H);
+  assert.equal(od03.status, 403); assert.match(od03.json.error.message, /OD-03/);
+  assert.equal((await (await as('admin')).post(`/api/v1/leadership/${isiboAsg}/verify`, { approve: true, note: 'ok' }, H)).status, 403);
+  const v = await (await as('sector')).post(`/api/v1/leadership/${isiboAsg}/verify`, { approve: true, note: 'Elected 2026-12-20, minutes seen' }, H);
   assert.equal(v.status, 201, JSON.stringify(v.json));
   const grace = await as('grace', 'grace-pass-1');
   assert.equal(grace.login_result.redirect, '/Isibo');
@@ -176,7 +181,7 @@ test('migrated leaders are verified later; terms can be ended by the level above
   const isiboUser = (await query(`SELECT usr_id FROM ums_users WHERE usr_username = 'isibo'`))[0].usr_id;
   const legacy = (await query(`INSERT INTO ums_leadership_assignments (user_id, unit_id, position, status, source)
     VALUES ($1, $2, 'Isibo', 'active', 'legacy') RETURNING assignment_id`, [isiboUser, await unit('isibo', 1)]))[0].assignment_id;
-  const admin = await as('admin');
+  const admin = await as('sector');
   const unverified = (await admin.get('/api/v1/leadership?unverified=true')).json.data.map((a) => a.assignment_id);
   assert.ok(unverified.includes(legacy));
   assert.equal((await admin.post(`/api/v1/leadership/${legacy}/verify`, { approve: false, note: 'x' }, H)).status, 400);

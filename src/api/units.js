@@ -75,6 +75,8 @@ router.post('/units', h(async (req) => {
   const v = validate(req.body, {
     parent_id: { type: 'int', required: true }, level: { type: 'string', required: true, max: 30 },
     code: { type: 'int', required: true, min: 1 }, name: { type: 'string', required: true, max: 100 } });
+  // villages are managed by the Village module: controlled creation, history, approval (VIL-07)
+  if (v.level === 'village') throw forbidden('Create villages through /villages (or a village request)');
   if (!(await isWithin(v.parent_id, req.user.unitId))) throw forbidden('The parent unit is outside your jurisdiction');
   const parent = (await pool.query(`SELECT u.*, l.rank FROM ums_admin_units u JOIN ums_unit_levels l USING (level) WHERE unit_id = $1`, [v.parent_id])).rows[0];
   if (!parent) throw notFound('Parent unit');

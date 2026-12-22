@@ -14,6 +14,7 @@
 const express = require('express');
 const { hash } = require('../models/passwords');
 const { isWithin } = require('../lib/auth');
+const { villageLeaderEnabled } = require('../lib/settings');
 const { pool, tx, one } = require('./db');
 const { h, validate, forbidden, notFound, bad, conflict, audit } = require('./http');
 
@@ -27,14 +28,16 @@ const unitRow = (q, id) => one(q, 'SELECT * FROM ums_admin_units WHERE unit_id =
 async function strictlyAbove(user, unitId) {
   return Number(unitId) !== Number(user.unitId) && isWithin(unitId, user.unitId);
 }
+/** VIL-14 / OD-03: village-level leadership powers stay off until the Village Leader role is decided */
+const lineRole = async (user) => LINE_ROLES.includes(user.role) && (user.role !== 'Admin' || villageLeaderEnabled());
 async function canAppoint(user, unitId, position) {
-  if (!LINE_ROLES.includes(user.role)) return false;
+  if (!(await lineRole(user))) return false;
   if (user.role === 'SystemAdmin') return true;
   if (await strictlyAbove(user, unitId)) return true;
   return user.role === 'Admin' && COMMITTEE.includes(position) && Number(unitId) === Number(user.unitId);
 }
 async function canVerify(user, unitId) {
-  return LINE_ROLES.includes(user.role) && (user.role === 'SystemAdmin' || strictlyAbove(user, unitId));
+  return (await lineRole(user)) && (user.role === 'SystemAdmin' || strictlyAbove(user, unitId));
 }
 
 const ASSIGNMENT_SELECT = `SELECT la.*, a.adm_firstname AS firstname, a.adm_lastname AS lastname, a.adm_phone AS phone,
@@ -108,6 +111,9 @@ router.post('/leadership/appointments', h(async (req) => {
     handover_id: { type: 'int' }, note: { type: 'string', max: 1000 } });
   const unit = await unitRow(pool, v.unit_id);
   if (!unit) throw notFound('Unit');
+  if (v.position === 'Admin' && !(await villageLeaderEnabled())) {
+    throw forbidden('The Village Leader role is not active (open decision OD-03)');
+  }
   if (POSITION_LEVEL[v.position] !== unit.level) throw bad(`${v.position} is a ${POSITION_LEVEL[v.position]}-level position`, { position: 'wrong level for this unit' });
   if (!(await canAppoint(req.user, unit.unit_id, v.position))) throw forbidden('You cannot appoint leaders for this unit');
   if (await one(pool, 'SELECT 1 FROM ums_users WHERE usr_username = $1', [v.username])) throw conflict('That username is taken');

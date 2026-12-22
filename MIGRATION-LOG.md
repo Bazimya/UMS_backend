@@ -96,3 +96,30 @@ Tests: 37 (adds residents/leadership/handover lifecycle and the 004 backfill on 
   and link, dashboard, scoped resident list and search, household registration, field validation, member without NID,
   language switch, appointment through the unit picker, two-person verification, family view, new leader login,
   handover submission. No errors from the new pages.
+
+## Phase 4 - Village (Umudugudu) module (spec "UMS - Village backend module")
+The village level already existed (`ums_village` between `ums_cell` and `ums_isibo`, mirrored into `ums_admin_units`);
+the module adds controlled management on top of it. Legacy pages and their tables are unchanged.
+- Migration `005_village_module` (+ `.down.sql`, refuses once real history or requests exist):
+  `ums_admin_units` gains official_code (unique per level), description, status (active/inactive/archived),
+  effective_from/to, created_by/updated_by/updated_at; `ums_unit_levels.type_code`; `ums_village.village_name` widened
+  to 100; `ums_village_code_seq` for new legacy codes; `ums_unit_history` (append-only, baseline row per existing
+  village/isibo); `ums_unit_change_requests`; `ums_settings` with `od03.village_leader_enabled = false`;
+  triggers: village needs an existing active cell (VIL-01/03), isibo needs an existing active village (VIL-02/04),
+  villages with dependants/history cannot be deleted (VIL-10), `ums_audit_log` and `ums_unit_history` append-only;
+  view `ums_unmapped_units` (village/isibo without a parent: listed, never auto-assigned).
+- API (`src/api/villages.js`): `GET /villages` (filter cell_id/status/q, paginated), `GET /villages/unmapped`,
+  `GET /villages/:id`, `/isibos`, `/statistics`, `/history`, `/reports`, `GET /cells/:id/villages`,
+  `GET /cells/:id/village-statistics`; platform admin (SystemAdmin) direct changes: `POST /villages`,
+  `PATCH /villages/:id`, `PATCH /villages/:id/status`, `POST /villages/:id/transfer` (to another cell),
+  `POST /villages/:id/merge`, `POST /isibos/:id/transfer`; requests: `POST/GET /village-requests`,
+  `POST /village-requests/:id/approve|reject|cancel` (decided by a SystemAdmin other than the requester; the request
+  is dry-run on submit); `GET /settings`, `PUT /settings/:key` (SystemAdmin, reason required, audited).
+- Access: SystemAdmin all; Akagari/Sector/District full read inside their jurisdiction, Akagari submits requests;
+  Isibo, village leader (Admin) and committees basic read of their own village (Isibo: own isibo only); families none.
+  Denied attempts audited. Statistics are counts only; modules that do not exist yet are returned as null + reason.
+- OD-03 off: village leaders (Admin) no longer appoint/verify/end leaders through `/api/v1/leadership` and nobody can
+  appoint a Village Leader; switching the setting on restores it. `POST /units` no longer creates villages.
+- Applied to the dev database `ums` (1 cell, 1 village, 1 isibo kept; 2 baseline rows; 0 unmapped).
+
+Tests: 51 (adds `test/villages.test.js` and the 005 migration test).

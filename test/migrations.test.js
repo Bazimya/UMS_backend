@@ -52,3 +52,22 @@ test('004 backfills existing data: head resident records, numbers, legacy leader
   assert.equal(by.admin.level, 'village'); assert.equal(by.isibo.level, 'isibo'); assert.equal(by.akagari.level, 'cell');
   assert.ok(asg.every((a) => a.source === 'legacy'));
 });
+
+test('005 keeps existing villages and isibos, records a baseline, never invents a parent for unmapped records', async () => {
+  await resetDb();
+  while ((await query('SELECT max(name) m FROM ums_schema_migrations'))[0].m >= '005') await migrate.down({ ...quiet, confirm: true });
+  // a legacy isibo whose village does not exist (possible: the legacy tables have no foreign keys)
+  await query(`INSERT INTO ums_isibo VALUES (77, 999, 'Isibo orphan')`);
+  const before = await query(`SELECT level, code, name, parent_id FROM ums_admin_units WHERE level IN ('village', 'isibo') ORDER BY level, code`);
+  await migrate.up(quiet);
+  const after = await query(`SELECT level, code, name, parent_id FROM ums_admin_units WHERE level IN ('village', 'isibo') ORDER BY level, code`);
+  assert.deepEqual(after, before);
+  assert.equal((await query(`SELECT count(*)::int n FROM ums_unit_history WHERE event = 'baseline'`))[0].n, before.length);
+  const unmapped = await query('SELECT level, code, claimed_parent_code FROM ums_unmapped_units');
+  assert.deepEqual(unmapped.map((u) => [u.level, Number(u.code), Number(u.claimed_parent_code)]), [['isibo', 77, 999]]);
+  assert.ok((await query(`SELECT * FROM ums_admin_units WHERE level = 'village'`)).every((v) => v.status === 'active' && v.official_code === null));
+  // once real history exists the rollback refuses (it would lose it) and changes nothing
+  await query(`INSERT INTO ums_unit_history (unit_id, event, reason) SELECT unit_id, 'updated', 'x' FROM ums_admin_units WHERE level = 'village' LIMIT 1`);
+  await assert.rejects(migrate.down({ ...quiet, confirm: true }));
+  assert.equal((await query('SELECT max(name) m FROM ums_schema_migrations'))[0].m, '005_village_module.sql');
+});
