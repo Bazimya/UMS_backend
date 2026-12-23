@@ -120,12 +120,12 @@ const umudugudu = {
   umutekano: (c) => payedSearch(c, Mod_Umudugudu.getIsukuPayed),   // original: renders umudugudu/isuku
   isuku: (c) => payedSearch(c, Mod_Umudugudu.getIsukuPayed),
   igiceri: (c) => payedSearch(c, Mod_Umudugudu.getIgiceriPayed),
-  ayaleta: async () => ({ data: { amatangazo: await Mod_Umudugudu.amatangazoAll() } }),
+  ayaleta: async (c) => ({ data: { amatangazo: await Mod_Umudugudu.amatangazoAll(vill(c)) } }),
   amatangazo: async (c) => ({ data: {
-    amatangazo: await Mod_Umudugudu.amatangazoAll(), data: await Mod_Umudugudu.selectAmatangazo(vill(c)) } }),
+    amatangazo: await Mod_Umudugudu.amatangazoAll(vill(c)), data: await Mod_Umudugudu.selectAmatangazo(vill(c)) } }),
   async ibyaranzwe(c) {
     const row = first(await Mod_Umudugudu.selectForAnn(c.userdata('userid')));
-    return { data: { amatangazo: await Mod_Umudugudu.amatangazoAll(), data: await Mod_Umudugudu.selectIbyaranzwe(row.isibo_code) } };
+    return { data: { amatangazo: await Mod_Umudugudu.amatangazoAll(vill(c)), data: await Mod_Umudugudu.selectIbyaranzwe(row.isibo_code) } };
   },
   async ongeramo_umuryango(c) {
     // The original saved every household in village 2 without an isibo (a database error). This form has no isibo
@@ -195,7 +195,7 @@ const umudugudu = {
   },
   async kuzuza_umuganda(c) {
     if (c.post('send')) {
-      await Mod_Umudugudu.insertUmuganda(c.post('title'), c.post('description'), c.post('itariki'), c.post('abitabiriye'),
+      await Mod_Umudugudu.insertUmuganda(vill(c), c.post('title'), c.post('description'), c.post('itariki'), c.post('abitabiriye'),
         c.post('abagore'), c.post('abagabo'), c.post('urubyiruko'), c.post('agaciro'));
       await notifyAkagaliOfVillage(vill(c), { type: 'activity', title: 'Umuganda recorded',
         body: `${c.post('title') || 'Umuganda'} (${c.post('itariki') || 'no date'}), ${c.post('abitabiriye') || 0} participants.`, createdBy: c.principal.userId });
@@ -203,7 +203,7 @@ const umudugudu = {
     }
     return { data: { data: await LoginModel.selectAdminByUserId(c.userdata('userid')) } };
   },
-  akagoroba: async () => ({ data: { data: await Mod_Umudugudu.selectAkagoroba() } }),
+  akagoroba: async (c) => ({ data: { data: await Mod_Umudugudu.selectAkagoroba(vill(c)) } }),
   async kureba_umuryango(c) {
     if (!(await canAccessHousehold(c.principal, c.args.userId))) return { alert: NOT_ALLOWED, redirect: '/Umudugudu/imiryango' };
     return { data: {
@@ -212,7 +212,9 @@ const umudugudu = {
   },
   async abagize_komite(c) { return { data: { admin: await Mod_Umudugudu.selectAdmin(c.userdata('umudugudu')) } }; },
   async soma(c) {
-    return { data: { amatangazo: await Mod_Umudugudu.amatangazoAll(), data: await Mod_Umudugudu.amatangazoOne(c.args.id) } };
+    const data = await Mod_Umudugudu.amatangazoOne(c.args.id, vill(c));
+    if (!data) return { alert: NOT_ALLOWED, redirect: '/Umudugudu/ayaleta' };    // another village's announcement, or none
+    return { data: { amatangazo: await Mod_Umudugudu.amatangazoAll(vill(c)), data } };
   },
   // original: $this->Mod_Umudugudu->soma() does not exist in Mod_Umudugudu -> PHP fatal error (HTTP 500)
   async read() { throw new Error('Call to undefined method Mod_Umudugudu::soma()'); },
