@@ -22,7 +22,7 @@ async function handleNewStyleLogin(userId, c) {
   const actor = await loadActor(userId);                  // null when the account is inactive or suspended
   if (!actor) return NOT_ACCEPTED;                        // same answer as a wrong password
   c.setUserdata({ [SESSION_KEY]: actor.userId });
-  await audit.record(pool, { actor, action: 'LOGIN_SUCCEEDED', entityType: 'ACCOUNT', entityId: actor.userId, newValues: { via: 'legacy login page' } });
+  await audit.record(pool, { actor, ip: c.req && c.req.ip, action: 'LOGIN_SUCCEEDED', entityType: 'ACCOUNT', entityId: actor.userId });
   return { redirect: actor.householdId !== null ? RESIDENT_PORTAL() : '/admin' };
 }
 
