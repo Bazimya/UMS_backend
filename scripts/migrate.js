@@ -33,9 +33,48 @@ async function connect() {
   return pg;
 }
 
+// The Admin/community branch first shipped its own ledger (column "filename", no checksum) and numbered its files 002-008.
+// Those files were renumbered 008-014 when the two migration lines were merged; a database that applied them under the old
+// names is upgraded in place (one transaction, no data is changed): ledger rows are renamed and given checksums, and the
+// community "ums_settings" table (st_key ...) becomes ums_platform_settings so that the village module can own "ums_settings".
+const LEGACY_RENAMES = {
+  '002_admin_foundation.sql': '008_admin_foundation.sql', '003_community_core.sql': '009_community_core.sql',
+  '004_community_records.sql': '010_community_records.sql', '005_contributions.sql': '011_contributions.sql',
+  '006_elections_voting.sql': '012_elections_voting.sql', '007_reports.sql': '013_reports.sql', '008_ballot_secrecy.sql': '014_ballot_secrecy.sql' };
+
+async function adoptLegacyLedger(pg, log) {
+  const cols = (await pg.query(`SELECT column_name FROM information_schema.columns
+    WHERE table_schema = current_schema() AND table_name = 'ums_schema_migrations'`)).rows.map((r) => r.column_name);
+  if (!cols.includes('filename')) return;
+  await pg.query('BEGIN');
+  try {
+    await pg.query('ALTER TABLE ums_schema_migrations RENAME COLUMN filename TO name');
+    await pg.query(`ALTER TABLE ums_schema_migrations ADD COLUMN checksum varchar(16) NOT NULL DEFAULT 'legacy'`);
+    for (const { name } of (await pg.query('SELECT name FROM ums_schema_migrations')).rows) {
+      const next = LEGACY_RENAMES[name] || name;
+      const file = path.join(DIR, next);
+      await pg.query('UPDATE ums_schema_migrations SET name = $2, checksum = $3 WHERE name = $1',
+        [name, next, fs.existsSync(file) ? sha(fs.readFileSync(file, 'utf8')) : 'legacy']);
+    }
+    await pg.query('ALTER TABLE ums_schema_migrations ALTER COLUMN checksum DROP DEFAULT');
+    const oldSettings = (await pg.query(`SELECT 1 FROM information_schema.columns
+      WHERE table_schema = current_schema() AND table_name = 'ums_settings' AND column_name = 'st_key'`)).rowCount;
+    if (oldSettings) {
+      await pg.query('ALTER TABLE ums_settings RENAME TO ums_platform_settings');
+      await pg.query('ALTER INDEX IF EXISTS ums_settings_pkey RENAME TO ums_platform_settings_pkey');
+      await pg.query('ALTER TABLE ums_platform_settings RENAME CONSTRAINT ums_settings_st_updated_by_fkey TO ums_platform_settings_st_updated_by_fkey');
+    }
+    await pg.query('COMMIT');
+  } catch (e) {
+    await pg.query('ROLLBACK');
+    throw new Error(`Could not upgrade the old migration ledger (nothing was changed): ${e.message}`);
+  }
+  log('upgraded the migration ledger of the Admin/community branch (files renumbered 002-008 -> 008-014, no data changed)');
+}
+
 async function ensureLedger(pg, log) {
-  const has = (await pg.query(`SELECT to_regclass('ums_schema_migrations') AS t`)).rows[0].t;
-  if (has) return;
+  const has = (await pg.query(`SELECT to_regclass(current_schema() || '.ums_schema_migrations') AS t`)).rows[0].t;
+  if (has) return adoptLegacyLedger(pg, log);
   const existing = (await pg.query(
     `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = current_schema() AND table_name LIKE 'ums\\_%'`)).rows[0].n;
   if (existing > 0 && existing !== BASELINE_TABLES) {
@@ -86,7 +125,7 @@ async function up({ log = console.log } = {}) {
 async function status({ log = console.log } = {}) {
   const pg = await connect();
   try {
-    const has = (await pg.query(`SELECT to_regclass('ums_schema_migrations') AS t`)).rows[0].t;
+    const has = (await pg.query(`SELECT to_regclass(current_schema() || '.ums_schema_migrations') AS t`)).rows[0].t;
     const done = has ? await applied(pg) : new Map();
     for (const f of upFiles()) log(`${done.has(f) ? 'applied' : 'PENDING'}  ${f}`);
   } finally { await pg.end(); }

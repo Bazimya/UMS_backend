@@ -75,6 +75,10 @@ const login = {
         row = null;
       }
       if (row) {
+        // accounts of the role/permission system have no legacy profile row: sign them in through the new session instead of crashing
+        // (null -> legacy flow unchanged). Lockout, status and last-login checks above apply to them too.
+        const modern = await require('../lib/unifiedLogin').handleNewStyleLogin(row.usr_id, c);
+        if (modern) return modern;
         startSession(c.req.session, row.loginAt);
         if (row.roles_name === 'Family') {
           const leader = await LoginModel.selectLeaderByUserId(row.usr_id);
@@ -97,6 +101,7 @@ const login = {
 
 const logout = {
   async index(c) {
+    c.unsetUserdata('auth_user');                // ends a session started for a role/permission account
     if (c.userdata('userid') != null && c.userdata('userid') !== '') {
       await revokeSession(c.req.session);   // a copy of this cookie must not keep working after logout
       c.unsetUserdata('userid');

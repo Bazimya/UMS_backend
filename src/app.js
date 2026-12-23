@@ -5,14 +5,20 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const express = require('express');
 const cookieSession = require('cookie-session');
 const pages = require('./routes/pages');
+const adminApi = require('./routes/admin');
+const communityApi = require('./routes/community');
+
+// A missing or placeholder session secret lets anyone forge session cookies: refuse to start in production without a real one.
+if (process.env.NODE_ENV === 'production' && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'change-me' || process.env.SESSION_SECRET.length < 32)) {
+  throw new Error('SESSION_SECRET must be set to a random string of at least 32 characters when NODE_ENV=production');
+}
 
 const app = express();
 app.disable('x-powered-by');
+// Behind a reverse proxy: TRUST_PROXY=true|<hops>|<subnet>; in production the default is one hop.
 const PROD = process.env.NODE_ENV === 'production';
-if (PROD && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32)) {
-  throw new Error('SESSION_SECRET must be set to a long random value in production');
-}
-if (PROD) app.set('trust proxy', 1);
+if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+else if (PROD) app.set('trust proxy', 1);
 
 // baseline security headers (no extra dependency)
 app.use((req, res, next) => {
@@ -26,7 +32,10 @@ app.use((req, res, next) => {
 // CodeIgniter config: sess_cookie_name = ci_session, sess_expiration = 7200
 app.use(cookieSession({
   name: 'ci_session', keys: [process.env.SESSION_SECRET || 'change-me'], maxAge: 7200 * 1000, httpOnly: true, sameSite: 'lax',
-  secure: PROD }));
+  secure: PROD || process.env.COOKIE_SECURE === 'true' }));   // always in production; COOKIE_SECURE=true forces it elsewhere (HTTPS)
+// Admin / community API (roles, permissions, residents ...): own strict JSON parsing and error format; other /api paths fall through
+app.use('/api', adminApi);
+app.use('/api', communityApi);
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
 

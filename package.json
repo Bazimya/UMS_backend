@@ -12,7 +12,8 @@
     "legacy:verify": "node scripts/legacy-mysql/verify-import.js",
     "migrate:status": "node scripts/migrate.js status",
     "migrate:down": "node scripts/migrate.js down",
-    "test": "node --test --test-concurrency=1 test/"
+    "admin:create": "node scripts/create-admin.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\" \"tests/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
