@@ -17,6 +17,7 @@ router.use(require('./leadership'));
 router.use(require('./handovers'));
 router.use(require('./villages'));
 router.use(require('./passwordResets'));
+router.use(require('./notifications'));
 
 router.use((req, res) => res.status(404).json({ error: { code: 'not_found', message: 'No such endpoint' } }));
 // eslint-disable-next-line no-unused-vars

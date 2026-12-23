@@ -168,5 +168,5 @@ test('007 adds only the revocation table and rolls back cleanly', async () => {
   assert.equal((await query(`SELECT to_regclass('ums_revoked_sessions') t`))[0].t, null);
   assert.equal((await query('SELECT count(*)::int n FROM ums_users'))[0].n, users);
   await migrate.up(quiet);
-  assert.equal((await query('SELECT max(name) m FROM ums_schema_migrations'))[0].m, '014_ballot_secrecy.sql');
+  assert.equal((await query('SELECT max(name) m FROM ums_schema_migrations'))[0].m, '015_akagali_portal.sql');
 });

@@ -22,6 +22,7 @@ const { pool } = require('../db');
 const { canAccessHousehold, audit, HOME, startSession, revokeSession } = require('../lib/auth');
 const { registerHousehold, addMember } = require('../services/households');
 const { HttpError } = require('../api/http');
+const { notifyAkagaliOfVillage } = require('../services/notificationService');
 
 const NOT_ALLOWED = 'Ntabwo wemerewe kubona aya makuru. / You are not allowed to see this record.';
 
@@ -196,6 +197,8 @@ const umudugudu = {
     if (c.post('send')) {
       await Mod_Umudugudu.insertUmuganda(c.post('title'), c.post('description'), c.post('itariki'), c.post('abitabiriye'),
         c.post('abagore'), c.post('abagabo'), c.post('urubyiruko'), c.post('agaciro'));
+      await notifyAkagaliOfVillage(vill(c), { type: 'activity', title: 'Umuganda recorded',
+        body: `${c.post('title') || 'Umuganda'} (${c.post('itariki') || 'no date'}), ${c.post('abitabiriye') || 0} participants.`, createdBy: c.principal.userId });
       return { redirect: '/umudugudu/index' };
     }
     return { data: { data: await LoginModel.selectAdminByUserId(c.userdata('userid')) } };
@@ -220,6 +223,7 @@ const umudugudu = {
     if (!doUpload(file, { dir: 'assets/uploads/umudugudu', allowed: 'pdf' })) {
       const row = first(await Mod_Umudugudu.selectForAnn(c.userdata('userid')));
       await Mod_Umudugudu.itangazo(c.post('title'), c.post('myTextarea'), '', row.isibo_code, c.userdata('userid'));
+      await notifyAkagaliOfVillage(vill(c), { type: 'announcement', title: 'Announcement published', body: String(c.post('title') || '').slice(0, 200), createdBy: c.principal.userId });
       return { redirect: '/Umudugudu/ibyaranzwe' };
     }
     return { blank: true };

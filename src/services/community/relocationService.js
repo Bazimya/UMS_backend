@@ -58,11 +58,20 @@ async function request(tx, ctx, { to_isibo: toIsibo, reason }) {
   const hh = (await tx.query('SELECT hh_status FROM ums_households WHERE hh_id = $1 FOR UPDATE', [hhId])).rows[0];
   if (hh.hh_status !== 'ACTIVE') throw conflict('This household cannot start a relocation now');
   if (toIsibo === jur.scopeId) throw invalid({ to_isibo: 'must be a different Isibo from the current one' });
-  if (!(await isiboJurisdiction(toIsibo, tx))) throw notFound('Isibo not found');
+  const toJur = await isiboJurisdiction(toIsibo, tx);
+  if (!toJur) throw notFound('Isibo not found');
   const id = (await tx.query(
     'INSERT INTO ums_relocation_requests (rl_household_id, rl_from_isibo, rl_to_isibo, rl_requested_by, rl_reason) VALUES ($1,$2,$3,$4,$5) RETURNING rl_id',
     [hhId, jur.scopeId, toIsibo, ctx.actor.userId, reason])).rows[0].rl_id;
   await audit.record(tx, { actor: ctx.actor, ip: ctx.ip, action: 'RELOCATION_REQUESTED', entityType: 'RELOCATION', entityId: id, reason, newValues: { household_id: hhId, from_isibo: jur.scopeId, to_isibo: toIsibo } });
+  // the Akagali Leader(s) of both Akagali hear about it (same transaction as the request)
+  const notifications = require('../notificationService');
+  const fromIsibo = await isiboJurisdiction(jur.scopeId, tx);
+  const cells = [...new Set([jur.akagaliId, toJur.akagaliId])];
+  for (const cell of cells) {
+    await notifications.notify(tx, await notifications.akagaliLeaderIds(tx, cell), { type: 'relocation', title: 'Relocation requested',
+      body: `A household asks to move from ${fromIsibo.name} to ${toJur.name}.`, cellCode: cell, data: { relocation_id: id }, createdBy: ctx.actor.userId });
+  }
   return id;
 }
 

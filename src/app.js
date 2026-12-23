@@ -7,6 +7,7 @@ const cookieSession = require('cookie-session');
 const pages = require('./routes/pages');
 const adminApi = require('./routes/admin');
 const communityApi = require('./routes/community');
+const akagaliApi = require('./routes/akagali');
 
 // A missing or placeholder session secret lets anyone forge session cookies: refuse to start in production without a real one.
 if (process.env.NODE_ENV === 'production' && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'change-me' || process.env.SESSION_SECRET.length < 32)) {
@@ -36,6 +37,7 @@ app.use(cookieSession({
 // Admin / community API (roles, permissions, residents ...): own strict JSON parsing and error format; other /api paths fall through
 app.use('/api', adminApi);
 app.use('/api', communityApi);
+app.use('/api', akagaliApi);
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
 
