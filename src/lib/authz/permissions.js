@@ -80,6 +80,9 @@ const P = Object.freeze({
   ELECTION_SUSPENSION_REQUEST: 'election.suspension.request',
   ELECTION_SUSPENSION_DECIDE: 'election.suspension.decide',
   REPORT_COMMUNITY: 'report.community',
+  AKAGALI_PORTAL: 'akagali.portal',
+  UMUDUGUDU_LEADER_MANAGE: 'umudugudu.leader.manage',
+  NOTIFICATION_READ: 'notification.read',
 });
 
 const ROLES = Object.freeze({

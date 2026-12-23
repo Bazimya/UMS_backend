@@ -82,3 +82,4 @@ router.get('/checking-team', requireAny(P.STAFF_ACTIVITY_READ), asyncHandler(asy
 }));
 
 module.exports = router;
+module.exports.toCsv = toCsv;

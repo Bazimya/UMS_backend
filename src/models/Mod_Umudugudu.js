@@ -30,9 +30,12 @@ module.exports = {
   abaturage: (village) => rowsOrFalse(
     `SELECT *, ${AGE_YEARS('ldr_dob')} AS age, ${AGE_MONTHS('ldr_dob')} AS mnth, ${AGE_DAYS('ldr_dob')} AS dy
        FROM ums_leaders JOIN ums_category ON ldr_category_code = cat_cotegory_code WHERE ldr_village_code = $1 ORDER BY ldr_leader_id`, [village]),
-  amatangazoAll: () => rowsOrFalse('SELECT * FROM ums_amatangazo ORDER BY ama_id DESC'),
-  amatangazoOne: (id) => rowsOrFalse(
-    'SELECT * FROM ums_amatangazo JOIN ums_admin ON ama_created_by = adm_user_id WHERE ama_id = $1', [id]),
+  // announcements (ums_amatangazo) belong to an Isibo; a leader sees those of the Isibo of their own village only
+  amatangazoAll: (village) => rowsOrFalse(
+    `SELECT a.* FROM ums_amatangazo a JOIN ums_isibo i ON i.isibo_code = a.ama_isibo WHERE i.isibo_village_code = $1 ORDER BY a.ama_id DESC`, [village]),
+  amatangazoOne: (id, village) => rowsOrFalse(
+    `SELECT * FROM ums_amatangazo a JOIN ums_admin ON a.ama_created_by = adm_user_id JOIN ums_isibo i ON i.isibo_code = a.ama_isibo
+      WHERE a.ama_id = $1 AND i.isibo_village_code = $2`, [id, village]),
   abashyitsi: (village) => rowsOrFalse('SELECT * FROM ums_guests JOIN ums_leaders ON gue_ldr_id = ldr_leader_id WHERE ldr_village_code = $1 ORDER BY gue_id', [village]),
   selectIbyaranzwe: (id) => rowsOrFalse(
     `SELECT * FROM ums_amatangazo JOIN ums_admin ON ama_created_by = adm_id JOIN ums_isibo ON ama_isibo = isibo_code
@@ -63,13 +66,15 @@ module.exports = {
       adm_village_code: parseInt(village_id, 10), adm_user_id: userId });
   },
   insertAkagoroba: (village_id, title, desc, participant) => insert('ums_parent_evening', {
-    pare_title: title, pare_descrption: desc, pare_participant: participant, village_code: village_id }),
+    pare_title: title, pare_descrption: desc, pare_participant: participant, pare_italiki: new Date().toISOString().slice(0, 10), pare_file: '',
+    village_code: village_id }),
   // original hard-coded isibo_village_code 1: the isibo now belongs to the leader's own village
   insertIsibo: (isibo_name, isibo_code, village) => insert('ums_isibo', {
     isibo_code, isibo_name, isibo_village_code: village }),
-  insertUmuganda: (title, description, itariki, abitabiriye, abagore, abagabo, urubyiruko, agaciro) => insert('ums_umuganda', {
+  // the original saved every record in village 1 (so the leader of village 1 saw everybody's): it belongs to the leader's own village
+  insertUmuganda: (village, title, description, itariki, abitabiriye, abagore, abagabo, urubyiruko, agaciro) => insert('ums_umuganda', {
     umg_title: title, umg_description: description, umg_date: itariki, umg_participant: abitabiriye, umg_abagore: abagore,
-    umg_abagabo: abagabo, umg_urubyiruko: urubyiruko, umg_agaciro: agaciro, umg_amafoto: 1, umg_village: 1 }),
+    umg_abagabo: abagabo, umg_urubyiruko: urubyiruko, umg_agaciro: agaciro, umg_amafoto: 1, umg_village: village }),
   async updateAdmin(firstname, lastname, nid, phone, id, isibo, user) {
     await pool.query('UPDATE ums_admin SET adm_firstname=$1, adm_lastname=$2, adm_nid=$3, adm_phone=$4 WHERE adm_id=$5',
       [firstname, lastname, nid, phone, id]);
@@ -87,7 +92,7 @@ module.exports = {
   selectCategory: () => rowsOrFalse('SELECT * FROM ums_category ORDER BY cat_cotegory_code'),
   selectInsurance: () => rowsOrFalse('SELECT * FROM ums_ubwishingizi ORDER BY ubw_id'),
   selectFamily: (village) => rowsOrFalse('SELECT * FROM ums_leaders WHERE ldr_village_code = $1 ORDER BY ldr_leader_id', [village]),
-  selectAkagoroba: () => rowsOrFalse('SELECT * FROM ums_parent_evening ORDER BY pare_id'),
+  selectAkagoroba: (village) => rowsOrFalse('SELECT * FROM ums_parent_evening WHERE village_code = $1 ORDER BY pare_id', [village]),
   selectFamily1: (id) => rowsOrFalse('SELECT * FROM ums_leaders WHERE ldr_leader_id = $1', [id]),
   selectFamilyDetails: (id) => rowsOrFalse(
     'SELECT * FROM ums_members JOIN ums_leaders ON mbr_leader_id = ldr_leader_id WHERE mbr_leader_id = $1 ORDER BY mbr_member_id', [id]),

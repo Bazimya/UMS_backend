@@ -14,6 +14,7 @@ const { loadActor, SESSION_KEY } = require('./authz');
 
 const NOT_ACCEPTED = { alert: 'Invalid Username / Password, Try again', redirect: '/Login/' };
 const RESIDENT_PORTAL = () => process.env.RESIDENT_PORTAL_PATH || '/resident';
+const AKAGALI_PORTAL = '/akagali';
 
 /** @returns null for legacy accounts, otherwise the legacy-handler result object. */
 async function handleNewStyleLogin(userId, c) {
@@ -22,8 +23,10 @@ async function handleNewStyleLogin(userId, c) {
   const actor = await loadActor(userId);                  // null when the account is inactive or suspended
   if (!actor) return NOT_ACCEPTED;                        // same answer as a wrong password
   c.setUserdata({ [SESSION_KEY]: actor.userId });
-  await audit.record(pool, { actor, action: 'LOGIN_SUCCEEDED', entityType: 'ACCOUNT', entityId: actor.userId, newValues: { via: 'legacy login page' } });
-  return { redirect: actor.householdId !== null ? RESIDENT_PORTAL() : '/admin' };
+  await audit.record(pool, { actor, ip: c.req && c.req.ip, action: 'LOGIN_SUCCEEDED', entityType: 'ACCOUNT', entityId: actor.userId });
+  // an account that is only an Akagali Leader works in the Akagali portal; every other administration account in /admin
+  const akagaliOnly = actor.roles.length > 0 && actor.roles.every((r) => r.roleCode === 'AKAGALI_LEADER');
+  return { redirect: actor.householdId !== null ? RESIDENT_PORTAL() : akagaliOnly ? AKAGALI_PORTAL : '/admin' };
 }
 
 module.exports = { handleNewStyleLogin, SESSION_KEY };
